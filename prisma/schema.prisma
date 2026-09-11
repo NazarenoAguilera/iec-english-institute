@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  TEACHER
+  STUDENT
+}
+
+enum AttachmentType {
+  PDF
+  VIDEO
+  AUDIO
+  LINK
+  IMAGE
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String?
+  name          String
+  role          Role
+  matriculaUsed String?
+  createdAt     DateTime @default(now())
+
+  classesCreated Class[]      @relation("ClassCreatedBy")
+  attachments    Attachment[]
+  comments       Comment[]
+}
+
+model ValidMatricula {
+  id         String  @id @default(cuid())
+  code       String  @unique
+  usedByUserId String? @unique
+}
+
+model Level {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  order   Int
+  courses Course[]
+}
+
+model Course {
+  id      String  @id @default(cuid())
+  levelId String
+  level   Level   @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  title   String
+  order   Int
+  classes Class[]
+}
+
+model Class {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  orderIndex  Int
+  description String?
+  createdById String
+  createdBy   User     @relation("ClassCreatedBy", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  contentBlocks ContentBlock[]
+  attachments   Attachment[]
+  comments      Comment[]
+}
+
+model ContentBlock {
+  id      String @id @default(cuid())
+  classId String
+  class   Class  @relation(fields: [classId], references: [id], onDelete: Cascade)
+  order   Int
+  body    String
+}
+
+model Attachment {
+  id           String         @id @default(cuid())
+  classId      String
+  class        Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  type         AttachmentType
+  url          String
+  filename     String?
+  uploadedById String
+  uploadedBy   User           @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime       @default(now())
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+}
