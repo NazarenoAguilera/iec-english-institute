@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { Logo } from "@/components/Logo";
 
 export default async function Home() {
   const session = await auth();
@@ -10,18 +11,22 @@ export default async function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-sky-50 px-4 text-center">
-      <h1 className="text-3xl font-bold text-slate-900">Instituto de Ingles</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 text-center">
+      <Logo size={64} />
+      <div>
+        <h1 className="text-3xl font-semibold text-slate-900">Instituto de Ingles</h1>
+        <p className="mt-2 text-slate-500">Plataforma de clases para profesores y alumnos</p>
+      </div>
       <div className="flex gap-3">
         <Link
           href="/login"
-          className="rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+          className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
         >
           Iniciar sesion
         </Link>
         <Link
           href="/register"
-          className="rounded-md border border-sky-600 px-4 py-2 text-sm font-semibold text-sky-600 hover:bg-sky-100"
+          className="rounded-lg border border-sky-200 bg-white px-5 py-2.5 text-sm font-semibold text-sky-700 shadow-sm transition hover:bg-sky-50"
         >
           Crear cuenta
         </Link>

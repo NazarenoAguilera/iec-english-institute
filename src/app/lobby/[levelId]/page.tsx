@@ -30,10 +30,10 @@ export default async function LevelPage({
   const isTeacher = session?.user.role === "TEACHER";
 
   return (
-    <div className="min-h-screen bg-sky-50">
+    <div className="flex min-h-screen flex-col bg-sky-50">
       <AppHeader />
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <Link href="/lobby" className="text-sm text-sky-600 hover:underline">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+        <Link href="/lobby" className="text-sm font-medium text-sky-600 hover:underline">
           &larr; Volver a niveles
         </Link>
         <h1 className="mb-6 mt-2 text-2xl font-semibold text-slate-900">Nivel {level.name}</h1>
@@ -42,11 +42,11 @@ export default async function LevelPage({
           {level.courses.map((course) => (
             <div
               key={course.id}
-              className="flex items-center justify-between rounded-lg border border-sky-200 bg-white p-4"
+              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
             >
               <Link
                 href={`/lobby/${level.id}/${course.id}`}
-                className="font-medium text-sky-700 hover:underline"
+                className="flex-1 font-medium text-slate-800 hover:text-sky-700"
               >
                 {course.title}{" "}
                 <span className="font-normal text-slate-400">
@@ -55,7 +55,7 @@ export default async function LevelPage({
               </Link>
               {isTeacher && (
                 <form action={deleteCourse.bind(null, level.id, course.id)}>
-                  <button type="submit" className="text-xs text-red-600 hover:underline">
+                  <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
                     Eliminar
                   </button>
                 </form>
@@ -63,12 +63,14 @@ export default async function LevelPage({
             </div>
           ))}
           {level.courses.length === 0 && (
-            <p className="text-sm text-slate-500">Todavia no hay cursos en este nivel.</p>
+            <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
+              Todavia no hay cursos en este nivel.
+            </p>
           )}
         </div>
 
         {isTeacher && (
-          <div className="mt-8">
+          <div className="mt-8 rounded-xl border border-sky-100 bg-white p-4">
             <h2 className="mb-2 text-sm font-semibold text-slate-700">Crear curso nuevo</h2>
             <CreateCourseForm levelId={level.id} />
           </div>

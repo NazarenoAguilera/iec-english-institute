@@ -28,10 +28,10 @@ export default async function CoursePage({
   const isTeacher = session?.user.role === "TEACHER";
 
   return (
-    <div className="min-h-screen bg-sky-50">
+    <div className="flex min-h-screen flex-col bg-sky-50">
       <AppHeader />
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <Link href={`/lobby/${levelId}`} className="text-sm text-sky-600 hover:underline">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
+        <Link href={`/lobby/${levelId}`} className="text-sm font-medium text-sky-600 hover:underline">
           &larr; Volver a {course.level.name}
         </Link>
         <h1 className="mb-6 mt-2 text-2xl font-semibold text-slate-900">{course.title}</h1>
@@ -40,17 +40,20 @@ export default async function CoursePage({
           {course.classes.map((cls, i) => (
             <div
               key={cls.id}
-              className="flex items-center justify-between rounded-lg border border-sky-200 bg-white p-4"
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
             >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-semibold text-sky-700">
+                {i + 1}
+              </span>
               <Link
                 href={`/lobby/${levelId}/${courseId}/${cls.id}`}
-                className="font-medium text-sky-700 hover:underline"
+                className="flex-1 font-medium text-slate-800 hover:text-sky-700"
               >
-                {i + 1}. {cls.title}
+                {cls.title}
               </Link>
               {isTeacher && (
                 <form action={deleteClass.bind(null, levelId, courseId, cls.id)}>
-                  <button type="submit" className="text-xs text-red-600 hover:underline">
+                  <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
                     Eliminar
                   </button>
                 </form>
@@ -58,7 +61,9 @@ export default async function CoursePage({
             </div>
           ))}
           {course.classes.length === 0 && (
-            <p className="text-sm text-slate-500">Todavia no hay clases en este curso.</p>
+            <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
+              Todavia no hay clases en este curso.
+            </p>
           )}
         </div>
 

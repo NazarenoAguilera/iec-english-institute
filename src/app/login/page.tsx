@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { FormField } from "@/components/FormField";
+import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
@@ -31,30 +32,33 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-4 py-12">
-      <h1 className="text-2xl font-semibold text-slate-900">Iniciar sesion</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 py-12">
+      <Logo size={48} />
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <h1 className="mb-6 text-xl font-semibold text-slate-900">Iniciar sesion</h1>
 
-      <form action={handleSubmit} className="flex flex-col gap-4">
-        <FormField label="Email" name="email" type="email" required />
-        <FormField label="Contraseña" name="password" type="password" required />
+        <form action={handleSubmit} className="flex flex-col gap-4">
+          <FormField label="Email" name="email" type="email" required />
+          <FormField label="Contraseña" name="password" type="password" required />
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded-md bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
-        >
-          {isPending ? "Ingresando..." : "Ingresar"}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="mt-2 rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-50"
+          >
+            {isPending ? "Ingresando..." : "Ingresar"}
+          </button>
+        </form>
 
-      <p className="text-center text-sm text-slate-500">
-        ¿No tenes cuenta?{" "}
-        <Link href="/register" className="font-medium text-sky-600 hover:underline">
-          Registrate
-        </Link>
-      </p>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          ¿No tenes cuenta?{" "}
+          <Link href="/register" className="font-medium text-sky-600 hover:underline">
+            Registrate
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
