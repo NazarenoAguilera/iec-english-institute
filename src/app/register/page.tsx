@@ -6,6 +6,7 @@ import Link from "next/link";
 import { registerUser } from "@/lib/actions/register";
 import { FormField } from "@/components/FormField";
 import { Logo } from "@/components/Logo";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function RegisterPage() {
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
@@ -73,6 +74,18 @@ export default function RegisterPage() {
             {isPending ? "Creando cuenta..." : "Crear cuenta"}
           </button>
         </form>
+
+        {role === "STUDENT" && (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+              <div className="h-px flex-1 bg-slate-200" />
+              O
+              <div className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            <GoogleSignInButton />
+          </>
+        )}
 
         <p className="mt-6 text-center text-sm text-slate-500">
           ¿Ya tenes cuenta?{" "}

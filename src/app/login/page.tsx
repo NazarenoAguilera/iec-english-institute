@@ -6,6 +6,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { FormField } from "@/components/FormField";
 import { Logo } from "@/components/Logo";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +52,14 @@ export default function LoginPage() {
             {isPending ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+          <div className="h-px flex-1 bg-slate-200" />
+          O
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <GoogleSignInButton />
 
         <p className="mt-6 text-center text-sm text-slate-500">
           ¿No tenes cuenta?{" "}
