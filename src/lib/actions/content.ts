@@ -4,6 +4,28 @@ import { revalidatePath } from "next/cache";
 import { AttachmentType } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { supabaseAdmin, STORAGE_BUCKET } from "@/lib/supabaseAdmin";
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+function inferAttachmentType(mimeType: string): AttachmentType | null {
+  if (mimeType === "application/pdf") return AttachmentType.PDF;
+  if (mimeType.startsWith("video/")) return AttachmentType.VIDEO;
+  if (mimeType.startsWith("audio/")) return AttachmentType.AUDIO;
+  if (mimeType.startsWith("image/")) return AttachmentType.IMAGE;
+  return null;
+}
+
+function sanitizeFilename(name: string) {
+  return name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
+}
+
+function storagePathFromUrl(url: string): string | null {
+  const marker = `/object/public/${STORAGE_BUCKET}/`;
+  const index = url.indexOf(marker);
+  if (index === -1) return null;
+  return url.slice(index + marker.length);
+}
 
 async function requireTeacher() {
   const session = await auth();
@@ -119,6 +141,55 @@ export async function addAttachmentLink(
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
 
+export async function addAttachmentFile(
+  levelId: string,
+  courseId: string,
+  classId: string,
+  formData: FormData
+) {
+  const teacher = await requireTeacher();
+  const file = formData.get("file");
+
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error("Selecciona un archivo");
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    throw new Error("El archivo supera el tamaño maximo permitido (20MB)");
+  }
+
+  const type = inferAttachmentType(file.type);
+  if (!type) {
+    throw new Error("Tipo de archivo no soportado. Se admiten PDF, video, audio e imagenes.");
+  }
+
+  const path = `${classId}/${Date.now()}-${sanitizeFilename(file.name)}`;
+  const bytes = Buffer.from(await file.arrayBuffer());
+
+  const { error: uploadError } = await supabaseAdmin.storage
+    .from(STORAGE_BUCKET)
+    .upload(path, bytes, { contentType: file.type });
+
+  if (uploadError) {
+    throw new Error(`Error al subir el archivo: ${uploadError.message}`);
+  }
+
+  const {
+    data: { publicUrl },
+  } = supabaseAdmin.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+
+  await prisma.attachment.create({
+    data: {
+      classId,
+      type,
+      url: publicUrl,
+      filename: file.name,
+      uploadedById: teacher.id,
+    },
+  });
+
+  revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
+}
+
 export async function deleteAttachment(
   levelId: string,
   courseId: string,
@@ -126,7 +197,16 @@ export async function deleteAttachment(
   attachmentId: string
 ) {
   await requireTeacher();
-  await prisma.attachment.delete({ where: { id: attachmentId } });
+
+  const attachment = await prisma.attachment.delete({ where: { id: attachmentId } });
+
+  if (attachment.type !== AttachmentType.LINK) {
+    const path = storagePathFromUrl(attachment.url);
+    if (path) {
+      await supabaseAdmin.storage.from(STORAGE_BUCKET).remove([path]);
+    }
+  }
+
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
 

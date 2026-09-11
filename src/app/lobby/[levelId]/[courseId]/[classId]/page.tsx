@@ -5,8 +5,17 @@ import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { AddContentBlockForm } from "@/components/AddContentBlockForm";
 import { AddAttachmentLinkForm } from "@/components/AddAttachmentLinkForm";
+import { AddAttachmentFileForm } from "@/components/AddAttachmentFileForm";
 import { AddCommentForm } from "@/components/AddCommentForm";
 import { deleteContentBlock, deleteAttachment } from "@/lib/actions/content";
+
+const ATTACHMENT_TYPE_LABELS: Record<string, string> = {
+  PDF: "PDF",
+  VIDEO: "Video",
+  AUDIO: "Audio",
+  IMAGE: "Imagen",
+  LINK: "Link",
+};
 
 export default async function ClassPage({
   params,
@@ -79,6 +88,9 @@ export default async function ClassPage({
                   rel="noopener noreferrer"
                   className="text-sm text-sky-700 hover:underline"
                 >
+                  <span className="mr-2 rounded bg-sky-100 px-1.5 py-0.5 text-xs font-medium text-sky-700">
+                    {ATTACHMENT_TYPE_LABELS[attachment.type]}
+                  </span>
                   {attachment.filename || attachment.url}
                 </a>
                 {isTeacher && (
@@ -95,12 +107,15 @@ export default async function ClassPage({
             )}
           </div>
           {isTeacher && (
-            <div className="mt-3">
-              <AddAttachmentLinkForm levelId={levelId} courseId={courseId} classId={classId} />
-              <p className="mt-1 text-xs text-slate-400">
-                Por ahora solo se admiten links externos. La subida de archivos (PDF, video, audio,
-                imagenes) se agrega en el proximo paso.
-              </p>
+            <div className="mt-4 flex flex-col gap-3">
+              <div>
+                <p className="mb-1 text-xs font-medium text-slate-500">Subir archivo (PDF, video, audio, imagen — max 20MB)</p>
+                <AddAttachmentFileForm levelId={levelId} courseId={courseId} classId={classId} />
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-slate-500">O agregar un link externo</p>
+                <AddAttachmentLinkForm levelId={levelId} courseId={courseId} classId={classId} />
+              </div>
             </div>
           )}
         </section>
