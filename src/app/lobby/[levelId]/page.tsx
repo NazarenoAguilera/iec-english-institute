@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { CreateCourseForm } from "@/components/CreateCourseForm";
 import { CourseRow } from "@/components/CourseRow";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ levelId: string }>;
+}): Promise<Metadata> {
+  const { levelId } = await params;
+  const level = await prisma.level.findUnique({ where: { id: levelId }, select: { name: true } });
+  return { title: level ? `Nivel ${level.name} · IEC English Institute` : "Nivel no encontrado" };
+}
 
 export default async function LevelPage({
   params,

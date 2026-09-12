@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
@@ -10,6 +11,16 @@ import { AddCommentForm } from "@/components/AddCommentForm";
 import { ContentBlockRow } from "@/components/ContentBlockRow";
 import { ClassCompletionToggle } from "@/components/ClassCompletionToggle";
 import { AttachmentCard } from "@/components/AttachmentCard";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ classId: string }>;
+}): Promise<Metadata> {
+  const { classId } = await params;
+  const cls = await prisma.class.findUnique({ where: { id: classId }, select: { title: true } });
+  return { title: cls ? `${cls.title} · IEC English Institute` : "Clase no encontrada" };
+}
 
 function initials(name: string) {
   return name

@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { CreateClassForm } from "@/components/CreateClassForm";
 import { ClassRow } from "@/components/ClassRow";
 import { ProgressBar } from "@/components/ProgressBar";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}): Promise<Metadata> {
+  const { courseId } = await params;
+  const course = await prisma.course.findUnique({ where: { id: courseId }, select: { title: true } });
+  return { title: course ? `${course.title} · IEC English Institute` : "Curso no encontrado" };
+}
 
 export default async function CoursePage({
   params,
