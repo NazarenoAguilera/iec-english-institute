@@ -3,15 +3,18 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { updateCourse, deleteCourse } from "@/lib/actions/content";
+import { ProgressBar } from "@/components/ProgressBar";
 
 export function CourseRow({
   levelId,
   course,
   isTeacher,
+  progress,
 }: {
   levelId: string;
   course: { id: string; title: string; classCount: number };
   isTeacher: boolean;
+  progress?: { completed: number; total: number };
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(course.title);
@@ -64,14 +67,18 @@ export function CourseRow({
 
   return (
     <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-      <Link
-        href={`/lobby/${levelId}/${course.id}`}
-        className="flex-1 font-medium text-slate-800 hover:text-sky-700"
-      >
-        {course.title}{" "}
-        <span className="font-normal text-slate-400">
-          ({course.classCount} clase{course.classCount === 1 ? "" : "s"})
-        </span>
+      <Link href={`/lobby/${levelId}/${course.id}`} className="flex-1">
+        <p className="font-medium text-slate-800 hover:text-sky-700">
+          {course.title}{" "}
+          <span className="font-normal text-slate-400">
+            ({course.classCount} clase{course.classCount === 1 ? "" : "s"})
+          </span>
+        </p>
+        {progress && progress.total > 0 && (
+          <div className="mt-2 max-w-xs">
+            <ProgressBar completed={progress.completed} total={progress.total} />
+          </div>
+        )}
       </Link>
       {isTeacher && (
         <div className="flex shrink-0 gap-3">

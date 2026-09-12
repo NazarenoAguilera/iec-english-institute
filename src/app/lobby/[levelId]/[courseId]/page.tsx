@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { CreateClassForm } from "@/components/CreateClassForm";
 import { ClassRow } from "@/components/ClassRow";
+import { ProgressBar } from "@/components/ProgressBar";
 
 export default async function CoursePage({
   params,
@@ -12,20 +13,27 @@ export default async function CoursePage({
   params: Promise<{ levelId: string; courseId: string }>;
 }) {
   const { levelId, courseId } = await params;
-  const [session, course] = await Promise.all([
-    auth(),
-    prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        level: true,
-        classes: { orderBy: { orderIndex: "asc" } },
+  const session = await auth();
+  const currentUserId = session?.user?.id ?? "";
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      level: true,
+      classes: {
+        orderBy: { orderIndex: "asc" },
+        include: {
+          completions: { where: { userId: currentUserId }, select: { id: true } },
+        },
       },
-    }),
-  ]);
+    },
+  });
 
   if (!course || course.levelId !== levelId) notFound();
 
   const isTeacher = session?.user.role === "TEACHER";
+  const isStudent = session?.user.role === "STUDENT";
+  const completedCount = course.classes.filter((c) => c.completions.length > 0).length;
 
   return (
     <div className="flex min-h-screen flex-col bg-sky-50">
@@ -34,7 +42,14 @@ export default async function CoursePage({
         <Link href={`/lobby/${levelId}`} className="text-sm font-medium text-sky-600 hover:underline">
           &larr; Volver a {course.level.name}
         </Link>
-        <h1 className="mb-6 mt-2 text-2xl font-semibold text-slate-900">{course.title}</h1>
+        <h1 className="mb-2 mt-2 text-2xl font-semibold text-slate-900">{course.title}</h1>
+
+        {isStudent && course.classes.length > 0 && (
+          <div className="mb-6 max-w-sm">
+            <ProgressBar completed={completedCount} total={course.classes.length} />
+          </div>
+        )}
+        {!isStudent && <div className="mb-4" />}
 
         <div className="flex flex-col gap-3">
           {course.classes.map((cls, i) => (
@@ -44,6 +59,7 @@ export default async function CoursePage({
               courseId={courseId}
               index={i}
               isTeacher={isTeacher}
+              isCompleted={cls.completions.length > 0}
               cls={{ id: cls.id, title: cls.title, description: cls.description }}
             />
           ))}

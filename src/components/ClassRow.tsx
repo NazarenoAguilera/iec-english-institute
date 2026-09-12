@@ -10,12 +10,14 @@ export function ClassRow({
   cls,
   index,
   isTeacher,
+  isCompleted,
 }: {
   levelId: string;
   courseId: string;
   cls: { id: string; title: string; description: string | null };
   index: number;
   isTeacher: boolean;
+  isCompleted?: boolean;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [title, setTitle] = useState(cls.title);
@@ -77,8 +79,12 @@ export function ClassRow({
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-semibold text-sky-700">
-        {index + 1}
+      <span
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+          isCompleted ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"
+        }`}
+      >
+        {isCompleted ? "✓" : index + 1}
       </span>
       <Link
         href={`/lobby/${levelId}/${courseId}/${cls.id}`}

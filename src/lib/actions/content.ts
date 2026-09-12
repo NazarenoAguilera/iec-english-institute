@@ -271,6 +271,30 @@ export async function deleteAttachment(
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
 
+export async function setClassCompletion(
+  levelId: string,
+  courseId: string,
+  classId: string,
+  completed: boolean
+) {
+  const user = await requireUser();
+
+  if (completed) {
+    await prisma.classCompletion.upsert({
+      where: { userId_classId: { userId: user.id, classId } },
+      update: {},
+      create: { userId: user.id, classId },
+    });
+  } else {
+    await prisma.classCompletion.deleteMany({
+      where: { userId: user.id, classId },
+    });
+  }
+
+  revalidatePath(`/lobby/${levelId}/${courseId}`);
+  revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
+}
+
 export async function addComment(
   levelId: string,
   courseId: string,

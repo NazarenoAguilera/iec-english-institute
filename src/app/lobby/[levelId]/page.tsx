@@ -12,22 +12,30 @@ export default async function LevelPage({
   params: Promise<{ levelId: string }>;
 }) {
   const { levelId } = await params;
-  const [session, level] = await Promise.all([
-    auth(),
-    prisma.level.findUnique({
-      where: { id: levelId },
-      include: {
-        courses: {
-          orderBy: { order: "asc" },
-          include: { _count: { select: { classes: true } } },
+  const session = await auth();
+  const currentUserId = session?.user?.id ?? "";
+
+  const level = await prisma.level.findUnique({
+    where: { id: levelId },
+    include: {
+      courses: {
+        orderBy: { order: "asc" },
+        include: {
+          _count: { select: { classes: true } },
+          classes: {
+            select: {
+              completions: { where: { userId: currentUserId }, select: { id: true } },
+            },
+          },
         },
       },
-    }),
-  ]);
+    },
+  });
 
   if (!level) notFound();
 
   const isTeacher = session?.user.role === "TEACHER";
+  const isStudent = session?.user.role === "STUDENT";
 
   return (
     <div className="flex min-h-screen flex-col bg-sky-50">
@@ -45,6 +53,14 @@ export default async function LevelPage({
               levelId={level.id}
               isTeacher={isTeacher}
               course={{ id: course.id, title: course.title, classCount: course._count.classes }}
+              progress={
+                isStudent
+                  ? {
+                      completed: course.classes.filter((c) => c.completions.length > 0).length,
+                      total: course.classes.length,
+                    }
+                  : undefined
+              }
             />
           ))}
           {level.courses.length === 0 && (

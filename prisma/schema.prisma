@@ -33,6 +33,7 @@ model User {
   classesCreated Class[]      @relation("ClassCreatedBy")
   attachments    Attachment[]
   comments       Comment[]
+  completions    ClassCompletion[]
 }
 
 model ValidMatricula {
@@ -72,6 +73,18 @@ model Class {
   contentBlocks ContentBlock[]
   attachments   Attachment[]
   comments      Comment[]
+  completions   ClassCompletion[]
+}
+
+model ClassCompletion {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+
+  @@unique([userId, classId])
 }
 
 model ContentBlock {

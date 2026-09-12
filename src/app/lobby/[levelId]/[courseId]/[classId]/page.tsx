@@ -8,6 +8,7 @@ import { AddAttachmentLinkForm } from "@/components/AddAttachmentLinkForm";
 import { AddAttachmentFileForm } from "@/components/AddAttachmentFileForm";
 import { AddCommentForm } from "@/components/AddCommentForm";
 import { ContentBlockRow } from "@/components/ContentBlockRow";
+import { ClassCompletionToggle } from "@/components/ClassCompletionToggle";
 import { deleteAttachment } from "@/lib/actions/content";
 
 const ATTACHMENT_TYPE_STYLES: Record<string, { label: string; className: string }> = {
@@ -33,22 +34,24 @@ export default async function ClassPage({
   params: Promise<{ levelId: string; courseId: string; classId: string }>;
 }) {
   const { levelId, courseId, classId } = await params;
-  const [session, cls] = await Promise.all([
-    auth(),
-    prisma.class.findUnique({
-      where: { id: classId },
-      include: {
-        course: true,
-        contentBlocks: { orderBy: { order: "asc" } },
-        attachments: { orderBy: { createdAt: "asc" } },
-        comments: { orderBy: { createdAt: "asc" }, include: { author: true } },
-      },
-    }),
-  ]);
+  const session = await auth();
+  const currentUserId = session?.user?.id ?? "";
+
+  const cls = await prisma.class.findUnique({
+    where: { id: classId },
+    include: {
+      course: true,
+      contentBlocks: { orderBy: { order: "asc" } },
+      attachments: { orderBy: { createdAt: "asc" } },
+      comments: { orderBy: { createdAt: "asc" }, include: { author: true } },
+      completions: { where: { userId: currentUserId }, select: { id: true } },
+    },
+  });
 
   if (!cls || cls.courseId !== courseId || cls.course.levelId !== levelId) notFound();
 
   const isTeacher = session?.user.role === "TEACHER";
+  const isStudent = session?.user.role === "STUDENT";
 
   return (
     <div className="flex min-h-screen flex-col bg-sky-50">
@@ -57,8 +60,20 @@ export default async function ClassPage({
         <Link href={`/lobby/${levelId}/${courseId}`} className="text-sm font-medium text-sky-600 hover:underline">
           &larr; Volver a {cls.course.title}
         </Link>
-        <h1 className="mb-1 mt-2 text-2xl font-semibold text-slate-900">{cls.title}</h1>
-        {cls.description && <p className="mb-8 text-slate-500">{cls.description}</p>}
+        <div className="mb-8 mt-2 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="mb-1 text-2xl font-semibold text-slate-900">{cls.title}</h1>
+            {cls.description && <p className="text-slate-500">{cls.description}</p>}
+          </div>
+          {isStudent && (
+            <ClassCompletionToggle
+              levelId={levelId}
+              courseId={courseId}
+              classId={classId}
+              initialCompleted={cls.completions.length > 0}
+            />
+          )}
+        </div>
 
         <section className="mb-10">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
