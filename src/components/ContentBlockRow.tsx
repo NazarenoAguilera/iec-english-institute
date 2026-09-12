@@ -1,0 +1,89 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { updateContentBlock, deleteContentBlock } from "@/lib/actions/content";
+
+export function ContentBlockRow({
+  levelId,
+  courseId,
+  classId,
+  block,
+  isTeacher,
+}: {
+  levelId: string;
+  courseId: string;
+  classId: string;
+  block: { id: string; body: string };
+  isTeacher: boolean;
+}) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [body, setBody] = useState(block.body);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function handleSave() {
+    setError(null);
+    startTransition(async () => {
+      try {
+        await updateContentBlock(levelId, courseId, classId, block.id, body);
+        setIsEditing(false);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error al guardar");
+      }
+    });
+  }
+
+  if (isEditing) {
+    return (
+      <div className="rounded-xl border border-sky-200 bg-white p-4 shadow-sm">
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          rows={3}
+          className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+        />
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        <div className="mt-3 flex gap-2">
+          <button
+            onClick={handleSave}
+            disabled={isPending}
+            className="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+          >
+            {isPending ? "Guardando..." : "Guardar"}
+          </button>
+          <button
+            onClick={() => {
+              setBody(block.body);
+              setError(null);
+              setIsEditing(false);
+            }}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{block.body}</p>
+      {isTeacher && (
+        <div className="ml-4 flex shrink-0 gap-3">
+          <button
+            onClick={() => setIsEditing(true)}
+            className="text-xs font-medium text-sky-600 hover:underline"
+          >
+            Editar
+          </button>
+          <form action={deleteContentBlock.bind(null, levelId, courseId, classId, block.id)}>
+            <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
+              Eliminar
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

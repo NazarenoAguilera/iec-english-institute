@@ -7,7 +7,8 @@ import { AddContentBlockForm } from "@/components/AddContentBlockForm";
 import { AddAttachmentLinkForm } from "@/components/AddAttachmentLinkForm";
 import { AddAttachmentFileForm } from "@/components/AddAttachmentFileForm";
 import { AddCommentForm } from "@/components/AddCommentForm";
-import { deleteContentBlock, deleteAttachment } from "@/lib/actions/content";
+import { ContentBlockRow } from "@/components/ContentBlockRow";
+import { deleteAttachment } from "@/lib/actions/content";
 
 const ATTACHMENT_TYPE_STYLES: Record<string, { label: string; className: string }> = {
   PDF: { label: "PDF", className: "bg-blue-100 text-blue-700" },
@@ -65,19 +66,14 @@ export default async function ClassPage({
           </h2>
           <div className="flex flex-col gap-3">
             {cls.contentBlocks.map((block) => (
-              <div
+              <ContentBlockRow
                 key={block.id}
-                className="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{block.body}</p>
-                {isTeacher && (
-                  <form action={deleteContentBlock.bind(null, levelId, courseId, classId, block.id)}>
-                    <button type="submit" className="ml-4 shrink-0 text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
-                      Eliminar
-                    </button>
-                  </form>
-                )}
-              </div>
+                levelId={levelId}
+                courseId={courseId}
+                classId={classId}
+                isTeacher={isTeacher}
+                block={{ id: block.id, body: block.body }}
+              />
             ))}
             {cls.contentBlocks.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">

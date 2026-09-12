@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { CreateClassForm } from "@/components/CreateClassForm";
-import { deleteClass } from "@/lib/actions/content";
+import { ClassRow } from "@/components/ClassRow";
 
 export default async function CoursePage({
   params,
@@ -38,27 +38,14 @@ export default async function CoursePage({
 
         <div className="flex flex-col gap-3">
           {course.classes.map((cls, i) => (
-            <div
+            <ClassRow
               key={cls.id}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-semibold text-sky-700">
-                {i + 1}
-              </span>
-              <Link
-                href={`/lobby/${levelId}/${courseId}/${cls.id}`}
-                className="flex-1 font-medium text-slate-800 hover:text-sky-700"
-              >
-                {cls.title}
-              </Link>
-              {isTeacher && (
-                <form action={deleteClass.bind(null, levelId, courseId, cls.id)}>
-                  <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
-                    Eliminar
-                  </button>
-                </form>
-              )}
-            </div>
+              levelId={levelId}
+              courseId={courseId}
+              index={i}
+              isTeacher={isTeacher}
+              cls={{ id: cls.id, title: cls.title, description: cls.description }}
+            />
           ))}
           {course.classes.length === 0 && (
             <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">

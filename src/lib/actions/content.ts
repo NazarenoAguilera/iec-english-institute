@@ -55,6 +55,18 @@ export async function createCourse(levelId: string, title: string) {
   revalidatePath(`/lobby/${levelId}`);
 }
 
+export async function updateCourse(levelId: string, courseId: string, title: string) {
+  await requireTeacher();
+  if (!title.trim()) throw new Error("El titulo es obligatorio");
+
+  await prisma.course.update({
+    where: { id: courseId },
+    data: { title: title.trim() },
+  });
+
+  revalidatePath(`/lobby/${levelId}`);
+}
+
 export async function deleteCourse(levelId: string, courseId: string) {
   await requireTeacher();
   await prisma.course.delete({ where: { id: courseId } });
@@ -84,6 +96,25 @@ export async function createClass(
   revalidatePath(`/lobby/${levelId}/${courseId}`);
 }
 
+export async function updateClass(
+  levelId: string,
+  courseId: string,
+  classId: string,
+  title: string,
+  description: string
+) {
+  await requireTeacher();
+  if (!title.trim()) throw new Error("El titulo es obligatorio");
+
+  await prisma.class.update({
+    where: { id: classId },
+    data: { title: title.trim(), description: description.trim() || null },
+  });
+
+  revalidatePath(`/lobby/${levelId}/${courseId}`);
+  revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
+}
+
 export async function deleteClass(levelId: string, courseId: string, classId: string) {
   await requireTeacher();
   await prisma.class.delete({ where: { id: classId } });
@@ -102,6 +133,24 @@ export async function addContentBlock(
   const count = await prisma.contentBlock.count({ where: { classId } });
   await prisma.contentBlock.create({
     data: { classId, body: body.trim(), order: count },
+  });
+
+  revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
+}
+
+export async function updateContentBlock(
+  levelId: string,
+  courseId: string,
+  classId: string,
+  blockId: string,
+  body: string
+) {
+  await requireTeacher();
+  if (!body.trim()) throw new Error("El contenido no puede estar vacio");
+
+  await prisma.contentBlock.update({
+    where: { id: blockId },
+    data: { body: body.trim() },
   });
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
