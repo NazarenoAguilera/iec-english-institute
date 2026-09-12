@@ -3,19 +3,25 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateLevel } from "@/lib/actions/content";
+import { ProgressBar } from "@/components/ProgressBar";
 
 export function LevelCard({
   level,
   accentClass,
+  icon,
   isTeacher,
+  progress,
 }: {
-  level: { id: string; name: string };
+  level: { id: string; name: string; description: string | null };
   accentClass: string;
+  icon: string;
   isTeacher: boolean;
+  progress?: { completed: number; total: number };
 }) {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(level.name);
+  const [description, setDescription] = useState(level.description ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -23,7 +29,7 @@ export function LevelCard({
     setError(null);
     startTransition(async () => {
       try {
-        await updateLevel(level.id, name);
+        await updateLevel(level.id, name, description);
         setIsEditing(false);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error al guardar");
@@ -39,6 +45,13 @@ export function LevelCard({
           onChange={(e) => setName(e.target.value)}
           className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
         />
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          placeholder="Descripcion breve (opcional)"
+          className="mt-2 w-full rounded-md border border-slate-300 px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+        />
         {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         <div className="mt-2 flex gap-2">
           <button
@@ -51,6 +64,7 @@ export function LevelCard({
           <button
             onClick={() => {
               setName(level.name);
+              setDescription(level.description ?? "");
               setError(null);
               setIsEditing(false);
             }}
@@ -66,27 +80,41 @@ export function LevelCard({
   return (
     <div
       onClick={() => router.push(`/lobby/${level.id}`)}
-      className="group cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className={`h-2 w-full bg-gradient-to-r ${accentClass}`} />
-      <div className="flex items-start justify-between gap-2 p-5">
-        <div>
-          <p className="text-lg font-semibold text-slate-900">{level.name}</p>
-          <p className="mt-1 text-sm text-slate-400 transition group-hover:text-sky-600">
-            Ver cursos &rarr;
-          </p>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">{icon}</span>
+            <p className="text-lg font-semibold text-slate-900">{level.name}</p>
+          </div>
+          {isTeacher && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsEditing(true);
+              }}
+              className="shrink-0 text-xs font-medium text-sky-600 hover:underline"
+            >
+              Editar
+            </button>
+          )}
         </div>
-        {isTeacher && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsEditing(true);
-            }}
-            className="shrink-0 text-xs font-medium text-sky-600 hover:underline"
-          >
-            Editar
-          </button>
+
+        {level.description && (
+          <p className="line-clamp-2 text-sm text-slate-500">{level.description}</p>
         )}
+
+        <div className="mt-auto pt-1">
+          {progress && progress.total > 0 ? (
+            <ProgressBar completed={progress.completed} total={progress.total} />
+          ) : (
+            <p className="text-sm text-slate-400 transition group-hover:text-sky-600">
+              Ver cursos &rarr;
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

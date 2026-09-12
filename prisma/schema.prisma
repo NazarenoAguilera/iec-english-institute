@@ -43,10 +43,11 @@ model ValidMatricula {
 }
 
 model Level {
-  id      String   @id @default(cuid())
-  name    String   @unique
-  order   Int
-  courses Course[]
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  order       Int
+  courses     Course[]
 }
 
 model Course {
