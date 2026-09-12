@@ -10,6 +10,10 @@ import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function RegisterPage() {
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [matricula, setMatricula] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -20,6 +24,7 @@ export default function RegisterPage() {
       const result = await registerUser(formData);
       if (!result.success) {
         setError(result.error);
+        setPassword("");
         return;
       }
       router.push("/login?registered=1");
@@ -56,12 +61,27 @@ export default function RegisterPage() {
         <form action={handleSubmit} className="flex flex-col gap-4">
           <input type="hidden" name="role" value={role} />
 
-          <FormField label="Nombre" name="name" type="text" required />
-          <FormField label="Email" name="email" type="email" required />
-          <FormField label="Contraseña" name="password" type="password" required minLength={8} />
+          <FormField label="Nombre" name="name" type="text" required value={name} onChange={setName} />
+          <FormField label="Email" name="email" type="email" required value={email} onChange={setEmail} />
+          <FormField
+            label="Contraseña"
+            name="password"
+            type="password"
+            required
+            minLength={8}
+            value={password}
+            onChange={setPassword}
+          />
 
           {role === "TEACHER" && (
-            <FormField label="Numero de matricula" name="matricula" type="text" required />
+            <FormField
+              label="Numero de matricula"
+              name="matricula"
+              type="text"
+              required
+              value={matricula}
+              onChange={setMatricula}
+            />
           )}
 
           {error && <p className="text-sm text-red-600">{error}</p>}

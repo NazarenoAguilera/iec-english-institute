@@ -9,6 +9,8 @@ import { Logo } from "@/components/Logo";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -24,6 +26,7 @@ export default function LoginPage() {
 
       if (!result || result.error) {
         setError("Email o contraseña incorrectos");
+        setPassword("");
         return;
       }
 
@@ -39,8 +42,15 @@ export default function LoginPage() {
         <h1 className="mb-6 text-xl font-semibold text-slate-900">Iniciar sesion</h1>
 
         <form action={handleSubmit} className="flex flex-col gap-4">
-          <FormField label="Email" name="email" type="email" required />
-          <FormField label="Contraseña" name="password" type="password" required />
+          <FormField label="Email" name="email" type="email" required value={email} onChange={setEmail} />
+          <FormField
+            label="Contraseña"
+            name="password"
+            type="password"
+            required
+            value={password}
+            onChange={setPassword}
+          />
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 

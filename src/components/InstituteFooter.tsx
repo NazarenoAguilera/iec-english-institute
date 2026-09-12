@@ -17,7 +17,7 @@ export function InstituteFooter() {
         </div>
         <div>
           <p className="font-medium text-slate-700">Contacto</p>
-          <p>contacto@institutodeingles.edu.ar</p>
+          <p>contacto@iecenglishinstitute.edu.ar</p>
           <p>+54 11 0000-0000</p>
         </div>
       </div>
