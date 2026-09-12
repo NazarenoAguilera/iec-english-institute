@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { InstituteFooter } from "@/components/InstituteFooter";
+import { LevelCard } from "@/components/LevelCard";
 
 const LEVEL_ACCENTS = [
   "from-sky-400 to-sky-600",
@@ -11,7 +12,12 @@ const LEVEL_ACCENTS = [
 ];
 
 export default async function LobbyPage() {
-  const levels = await prisma.level.findMany({ orderBy: { order: "asc" } });
+  const [session, levels] = await Promise.all([
+    auth(),
+    prisma.level.findMany({ orderBy: { order: "asc" } }),
+  ]);
+
+  const isTeacher = session?.user.role === "TEACHER";
 
   return (
     <div className="flex min-h-screen flex-col bg-sky-50">
@@ -26,19 +32,12 @@ export default async function LobbyPage() {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {levels.map((level, i) => (
-            <Link
+            <LevelCard
               key={level.id}
-              href={`/lobby/${level.id}`}
-              className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className={`h-2 w-full bg-gradient-to-r ${LEVEL_ACCENTS[i % LEVEL_ACCENTS.length]}`} />
-              <div className="p-5">
-                <p className="text-lg font-semibold text-slate-900">{level.name}</p>
-                <p className="mt-1 text-sm text-slate-400 transition group-hover:text-sky-600">
-                  Ver cursos &rarr;
-                </p>
-              </div>
-            </Link>
+              level={level}
+              accentClass={LEVEL_ACCENTS[i % LEVEL_ACCENTS.length]}
+              isTeacher={isTeacher}
+            />
           ))}
         </div>
       </main>

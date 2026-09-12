@@ -43,6 +43,18 @@ async function requireUser() {
   return session.user;
 }
 
+export async function updateLevel(levelId: string, name: string) {
+  await requireTeacher();
+  if (!name.trim()) throw new Error("El nombre es obligatorio");
+
+  await prisma.level.update({
+    where: { id: levelId },
+    data: { name: name.trim() },
+  });
+
+  revalidatePath("/lobby");
+}
+
 export async function createCourse(levelId: string, title: string) {
   await requireTeacher();
   if (!title.trim()) throw new Error("El titulo es obligatorio");
