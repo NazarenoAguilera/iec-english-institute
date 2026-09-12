@@ -129,12 +129,20 @@ export default async function LobbyPage() {
           )}
 
           {isTeacher && teacherStats && (
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <StatChip label="Niveles" value={levels.length} />
-              <StatChip label="Cursos" value={teacherStats.courses} />
-              <StatChip label="Clases" value={teacherStats.classes} />
-              <StatChip label="Alumnos" value={teacherStats.students} />
-            </div>
+            <>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatChip label="Niveles" value={levels.length} />
+                <StatChip label="Cursos" value={teacherStats.courses} />
+                <StatChip label="Clases" value={teacherStats.classes} />
+                <StatChip label="Alumnos" value={teacherStats.students} />
+              </div>
+              <Link
+                href="/lobby/matriculas"
+                className="mt-4 inline-block rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+              >
+                Gestionar matriculas de profesor &rarr;
+              </Link>
+            </>
           )}
         </div>
 

@@ -17,6 +17,14 @@ export async function AppHeader() {
 
         {session?.user && (
           <div className="flex items-center gap-3 text-sm">
+            {session.user.role === "TEACHER" && (
+              <Link
+                href="/lobby/matriculas"
+                className="hidden font-medium text-sky-600 hover:underline sm:inline"
+              >
+                Matriculas
+              </Link>
+            )}
             <div className="hidden text-right sm:block">
               <p className="font-medium text-slate-800">{session.user.name}</p>
               <p className="text-xs text-slate-500">
