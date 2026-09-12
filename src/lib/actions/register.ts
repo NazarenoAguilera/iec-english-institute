@@ -4,6 +4,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { toActionError } from "@/lib/actionError";
 
 const baseFields = {
   name: z.string().min(1, "El nombre es obligatorio"),
@@ -62,34 +63,52 @@ export async function registerUser(formData: FormData): Promise<RegisterResult> 
       return { success: false, error: "Esa matricula ya fue utilizada para registrar una cuenta" };
     }
 
-    await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          name: input.name,
-          email: input.email,
-          passwordHash,
-          role: Role.TEACHER,
-          matriculaUsed: input.matricula,
-        },
-      });
+    try {
+      await prisma.$transaction(async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            name: input.name,
+            email: input.email,
+            passwordHash,
+            role: Role.TEACHER,
+            matriculaUsed: input.matricula,
+          },
+        });
 
-      await tx.validMatricula.update({
-        where: { code: input.matricula },
-        data: { usedByUserId: user.id },
+        // Guards against a race where two signups redeem the same matricula
+        // at once: only the update that actually claims it (usedByUserId
+        // still null) succeeds, the other rolls back the whole transaction.
+        const claimed = await tx.validMatricula.updateMany({
+          where: { code: input.matricula, usedByUserId: null },
+          data: { usedByUserId: user.id },
+        });
+
+        if (claimed.count === 0) {
+          throw new Error("MATRICULA_ALREADY_USED");
+        }
       });
-    });
+    } catch (err) {
+      if (err instanceof Error && err.message === "MATRICULA_ALREADY_USED") {
+        return { success: false, error: "Esa matricula ya fue utilizada para registrar una cuenta" };
+      }
+      return { success: false, error: toActionError(err, "registerUser:teacher").message };
+    }
 
     return { success: true };
   }
 
-  await prisma.user.create({
-    data: {
-      name: input.name,
-      email: input.email,
-      passwordHash,
-      role: Role.STUDENT,
-    },
-  });
+  try {
+    await prisma.user.create({
+      data: {
+        name: input.name,
+        email: input.email,
+        passwordHash,
+        role: Role.STUDENT,
+      },
+    });
+  } catch (err) {
+    return { success: false, error: toActionError(err, "registerUser:student").message };
+  }
 
   return { success: true };
 }

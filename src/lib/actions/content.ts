@@ -1,12 +1,45 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { AttachmentType } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { supabaseAdmin, STORAGE_BUCKET } from "@/lib/supabaseAdmin";
+import { toActionError } from "@/lib/actionError";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+const nameSchema = z.string().trim().min(1, "El nombre es obligatorio").max(200);
+const titleSchema = z.string().trim().min(1, "El titulo es obligatorio").max(200);
+const bodySchema = z.string().trim().min(1, "El contenido no puede estar vacio").max(5000);
+const optionalTextSchema = z
+  .string()
+  .trim()
+  .max(1000)
+  .transform((val) => val || null);
+const urlSchema = z
+  .string()
+  .trim()
+  .min(1, "La URL es obligatoria")
+  .max(2000)
+  .refine((val) => /^https?:\/\//i.test(val), "La URL debe empezar con http:// o https://")
+  .refine((val) => {
+    try {
+      new URL(val);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "La URL no es valida");
+
+function parseOrThrow<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    throw new Error(result.error.issues[0].message);
+  }
+  return result.data;
+}
 
 function inferAttachmentType(mimeType: string): AttachmentType | null {
   if (mimeType === "application/pdf") return AttachmentType.PDF;
@@ -45,43 +78,62 @@ async function requireUser() {
 
 export async function updateLevel(levelId: string, name: string, description: string) {
   await requireTeacher();
-  if (!name.trim()) throw new Error("El nombre es obligatorio");
+  const cleanName = parseOrThrow(nameSchema, name);
+  const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
-  await prisma.level.update({
-    where: { id: levelId },
-    data: { name: name.trim(), description: description.trim() || null },
-  });
+  try {
+    await prisma.level.update({
+      where: { id: levelId },
+      data: { name: cleanName, description: cleanDescription },
+    });
+  } catch (err) {
+    throw toActionError(err, "updateLevel");
+  }
 
   revalidatePath("/lobby");
 }
 
 export async function createCourse(levelId: string, title: string) {
   await requireTeacher();
-  if (!title.trim()) throw new Error("El titulo es obligatorio");
+  const cleanTitle = parseOrThrow(titleSchema, title);
 
-  const count = await prisma.course.count({ where: { levelId } });
-  await prisma.course.create({
-    data: { levelId, title: title.trim(), order: count },
-  });
+  try {
+    const count = await prisma.course.count({ where: { levelId } });
+    await prisma.course.create({
+      data: { levelId, title: cleanTitle, order: count },
+    });
+  } catch (err) {
+    throw toActionError(err, "createCourse");
+  }
 
   revalidatePath(`/lobby/${levelId}`);
 }
 
 export async function updateCourse(levelId: string, courseId: string, title: string) {
   await requireTeacher();
-  if (!title.trim()) throw new Error("El titulo es obligatorio");
+  const cleanTitle = parseOrThrow(titleSchema, title);
 
-  await prisma.course.update({
-    where: { id: courseId },
-    data: { title: title.trim() },
-  });
+  try {
+    await prisma.course.update({
+      where: { id: courseId },
+      data: { title: cleanTitle },
+    });
+  } catch (err) {
+    throw toActionError(err, "updateCourse");
+  }
 
   revalidatePath(`/lobby/${levelId}`);
 }
 
 export async function deleteCourse(levelId: string, courseId: string) {
   await requireTeacher();
-  await prisma.course.delete({ where: { id: courseId } });
+
+  try {
+    await prisma.course.delete({ where: { id: courseId } });
+  } catch (err) {
+    throw toActionError(err, "deleteCourse");
+  }
+
   revalidatePath(`/lobby/${levelId}`);
 }
 
@@ -92,18 +144,23 @@ export async function createClass(
   description: string
 ) {
   const teacher = await requireTeacher();
-  if (!title.trim()) throw new Error("El titulo es obligatorio");
+  const cleanTitle = parseOrThrow(titleSchema, title);
+  const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
-  const count = await prisma.class.count({ where: { courseId } });
-  await prisma.class.create({
-    data: {
-      courseId,
-      title: title.trim(),
-      description: description.trim() || null,
-      orderIndex: count,
-      createdById: teacher.id,
-    },
-  });
+  try {
+    const count = await prisma.class.count({ where: { courseId } });
+    await prisma.class.create({
+      data: {
+        courseId,
+        title: cleanTitle,
+        description: cleanDescription,
+        orderIndex: count,
+        createdById: teacher.id,
+      },
+    });
+  } catch (err) {
+    throw toActionError(err, "createClass");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}`);
 }
@@ -116,12 +173,17 @@ export async function updateClass(
   description: string
 ) {
   await requireTeacher();
-  if (!title.trim()) throw new Error("El titulo es obligatorio");
+  const cleanTitle = parseOrThrow(titleSchema, title);
+  const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
-  await prisma.class.update({
-    where: { id: classId },
-    data: { title: title.trim(), description: description.trim() || null },
-  });
+  try {
+    await prisma.class.update({
+      where: { id: classId },
+      data: { title: cleanTitle, description: cleanDescription },
+    });
+  } catch (err) {
+    throw toActionError(err, "updateClass");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}`);
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
@@ -129,7 +191,13 @@ export async function updateClass(
 
 export async function deleteClass(levelId: string, courseId: string, classId: string) {
   await requireTeacher();
-  await prisma.class.delete({ where: { id: classId } });
+
+  try {
+    await prisma.class.delete({ where: { id: classId } });
+  } catch (err) {
+    throw toActionError(err, "deleteClass");
+  }
+
   revalidatePath(`/lobby/${levelId}/${courseId}`);
 }
 
@@ -140,12 +208,16 @@ export async function addContentBlock(
   body: string
 ) {
   await requireTeacher();
-  if (!body.trim()) throw new Error("El contenido no puede estar vacio");
+  const cleanBody = parseOrThrow(bodySchema, body);
 
-  const count = await prisma.contentBlock.count({ where: { classId } });
-  await prisma.contentBlock.create({
-    data: { classId, body: body.trim(), order: count },
-  });
+  try {
+    const count = await prisma.contentBlock.count({ where: { classId } });
+    await prisma.contentBlock.create({
+      data: { classId, body: cleanBody, order: count },
+    });
+  } catch (err) {
+    throw toActionError(err, "addContentBlock");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -158,12 +230,16 @@ export async function updateContentBlock(
   body: string
 ) {
   await requireTeacher();
-  if (!body.trim()) throw new Error("El contenido no puede estar vacio");
+  const cleanBody = parseOrThrow(bodySchema, body);
 
-  await prisma.contentBlock.update({
-    where: { id: blockId },
-    data: { body: body.trim() },
-  });
+  try {
+    await prisma.contentBlock.update({
+      where: { id: blockId },
+      data: { body: cleanBody },
+    });
+  } catch (err) {
+    throw toActionError(err, "updateContentBlock");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -175,7 +251,13 @@ export async function deleteContentBlock(
   blockId: string
 ) {
   await requireTeacher();
-  await prisma.contentBlock.delete({ where: { id: blockId } });
+
+  try {
+    await prisma.contentBlock.delete({ where: { id: blockId } });
+  } catch (err) {
+    throw toActionError(err, "deleteContentBlock");
+  }
+
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
 
@@ -187,17 +269,22 @@ export async function addAttachmentLink(
   filename: string
 ) {
   const teacher = await requireTeacher();
-  if (!url.trim()) throw new Error("La URL es obligatoria");
+  const cleanUrl = parseOrThrow(urlSchema, url);
+  const cleanFilename = parseOrThrow(optionalTextSchema, filename);
 
-  await prisma.attachment.create({
-    data: {
-      classId,
-      type: AttachmentType.LINK,
-      url: url.trim(),
-      filename: filename.trim() || null,
-      uploadedById: teacher.id,
-    },
-  });
+  try {
+    await prisma.attachment.create({
+      data: {
+        classId,
+        type: AttachmentType.LINK,
+        url: cleanUrl,
+        filename: cleanFilename,
+        uploadedById: teacher.id,
+      },
+    });
+  } catch (err) {
+    throw toActionError(err, "addAttachmentLink");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -231,22 +318,28 @@ export async function addAttachmentFile(
     .upload(path, bytes, { contentType: file.type });
 
   if (uploadError) {
-    throw new Error(`Error al subir el archivo: ${uploadError.message}`);
+    console.error("[addAttachmentFile] Supabase upload error:", uploadError);
+    throw new Error("No se pudo subir el archivo. Intenta de nuevo.");
   }
 
   const {
     data: { publicUrl },
   } = supabaseAdmin.storage.from(STORAGE_BUCKET).getPublicUrl(path);
 
-  await prisma.attachment.create({
-    data: {
-      classId,
-      type,
-      url: publicUrl,
-      filename: file.name,
-      uploadedById: teacher.id,
-    },
-  });
+  try {
+    await prisma.attachment.create({
+      data: {
+        classId,
+        type,
+        url: publicUrl,
+        filename: file.name,
+        uploadedById: teacher.id,
+      },
+    });
+  } catch (err) {
+    await supabaseAdmin.storage.from(STORAGE_BUCKET).remove([path]);
+    throw toActionError(err, "addAttachmentFile");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -259,7 +352,12 @@ export async function deleteAttachment(
 ) {
   await requireTeacher();
 
-  const attachment = await prisma.attachment.delete({ where: { id: attachmentId } });
+  let attachment;
+  try {
+    attachment = await prisma.attachment.delete({ where: { id: attachmentId } });
+  } catch (err) {
+    throw toActionError(err, "deleteAttachment");
+  }
 
   if (attachment.type !== AttachmentType.LINK) {
     const path = storagePathFromUrl(attachment.url);
@@ -279,16 +377,20 @@ export async function setClassCompletion(
 ) {
   const user = await requireUser();
 
-  if (completed) {
-    await prisma.classCompletion.upsert({
-      where: { userId_classId: { userId: user.id, classId } },
-      update: {},
-      create: { userId: user.id, classId },
-    });
-  } else {
-    await prisma.classCompletion.deleteMany({
-      where: { userId: user.id, classId },
-    });
+  try {
+    if (completed) {
+      await prisma.classCompletion.upsert({
+        where: { userId_classId: { userId: user.id, classId } },
+        update: {},
+        create: { userId: user.id, classId },
+      });
+    } else {
+      await prisma.classCompletion.deleteMany({
+        where: { userId: user.id, classId },
+      });
+    }
+  } catch (err) {
+    throw toActionError(err, "setClassCompletion");
   }
 
   revalidatePath(`/lobby/${levelId}/${courseId}`);
@@ -302,11 +404,15 @@ export async function addComment(
   body: string
 ) {
   const user = await requireUser();
-  if (!body.trim()) throw new Error("El comentario no puede estar vacio");
+  const cleanBody = parseOrThrow(bodySchema, body);
 
-  await prisma.comment.create({
-    data: { classId, authorId: user.id, body: body.trim() },
-  });
+  try {
+    await prisma.comment.create({
+      data: { classId, authorId: user.id, body: cleanBody },
+    });
+  } catch (err) {
+    throw toActionError(err, "addComment");
+  }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
