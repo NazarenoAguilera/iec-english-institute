@@ -416,3 +416,20 @@ export async function addComment(
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
+
+export async function deleteComment(
+  levelId: string,
+  courseId: string,
+  classId: string,
+  commentId: string
+) {
+  await requireTeacher();
+
+  try {
+    await prisma.comment.delete({ where: { id: commentId } });
+  } catch (err) {
+    throw toActionError(err, "deleteComment");
+  }
+
+  revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
+}

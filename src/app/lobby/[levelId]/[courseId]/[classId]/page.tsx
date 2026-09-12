@@ -11,6 +11,7 @@ import { AddCommentForm } from "@/components/AddCommentForm";
 import { ContentBlockRow } from "@/components/ContentBlockRow";
 import { ClassCompletionToggle } from "@/components/ClassCompletionToggle";
 import { AttachmentCard } from "@/components/AttachmentCard";
+import { CommentRow } from "@/components/CommentRow";
 
 export async function generateMetadata({
   params,
@@ -20,15 +21,6 @@ export async function generateMetadata({
   const { classId } = await params;
   const cls = await prisma.class.findUnique({ where: { id: classId }, select: { title: true } });
   return { title: cls ? `${cls.title} · IEC English Institute` : "Clase no encontrada" };
-}
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 }
 
 export default async function ClassPage({
@@ -151,20 +143,14 @@ export default async function ClassPage({
           </h2>
           <div className="mb-4 flex flex-col gap-3">
             {cls.comments.map((comment) => (
-              <div key={comment.id} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-semibold text-sky-700">
-                  {initials(comment.author.name)}
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-slate-500">
-                    {comment.author.name}{" "}
-                    <span className="font-normal text-slate-400">
-                      ({comment.author.role === "TEACHER" ? "profesor" : "alumno"})
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-sm text-slate-700">{comment.body}</p>
-                </div>
-              </div>
+              <CommentRow
+                key={comment.id}
+                levelId={levelId}
+                courseId={courseId}
+                classId={classId}
+                isTeacher={isTeacher}
+                comment={comment}
+              />
             ))}
             {cls.comments.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
