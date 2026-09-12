@@ -9,15 +9,7 @@ import { AddAttachmentFileForm } from "@/components/AddAttachmentFileForm";
 import { AddCommentForm } from "@/components/AddCommentForm";
 import { ContentBlockRow } from "@/components/ContentBlockRow";
 import { ClassCompletionToggle } from "@/components/ClassCompletionToggle";
-import { deleteAttachment } from "@/lib/actions/content";
-
-const ATTACHMENT_TYPE_STYLES: Record<string, { label: string; className: string }> = {
-  PDF: { label: "PDF", className: "bg-blue-100 text-blue-700" },
-  VIDEO: { label: "Video", className: "bg-indigo-100 text-indigo-700" },
-  AUDIO: { label: "Audio", className: "bg-cyan-100 text-cyan-700" },
-  IMAGE: { label: "Imagen", className: "bg-sky-100 text-sky-700" },
-  LINK: { label: "Link", className: "bg-slate-100 text-slate-600" },
-};
+import { AttachmentCard } from "@/components/AttachmentCard";
 
 function initials(name: string) {
   return name
@@ -107,37 +99,17 @@ export default async function ClassPage({
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
             Material adjunto
           </h2>
-          <div className="flex flex-col gap-2">
-            {cls.attachments.map((attachment) => {
-              const style = ATTACHMENT_TYPE_STYLES[attachment.type];
-              return (
-                <div
-                  key={attachment.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
-                >
-                  <a
-                    href={attachment.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm text-slate-700 hover:text-sky-700"
-                  >
-                    <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${style.className}`}>
-                      {style.label}
-                    </span>
-                    <span className="underline-offset-2 hover:underline">
-                      {attachment.filename || attachment.url}
-                    </span>
-                  </a>
-                  {isTeacher && (
-                    <form action={deleteAttachment.bind(null, levelId, courseId, classId, attachment.id)}>
-                      <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
-                        Eliminar
-                      </button>
-                    </form>
-                  )}
-                </div>
-              );
-            })}
+          <div className="flex flex-col gap-4">
+            {cls.attachments.map((attachment) => (
+              <AttachmentCard
+                key={attachment.id}
+                levelId={levelId}
+                courseId={courseId}
+                classId={classId}
+                isTeacher={isTeacher}
+                attachment={attachment}
+              />
+            ))}
             {cls.attachments.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
                 No hay material adjunto todavia.
@@ -153,7 +125,9 @@ export default async function ClassPage({
                 <AddAttachmentFileForm levelId={levelId} courseId={courseId} classId={classId} />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-slate-500">O agregar un link externo</p>
+                <p className="mb-1 text-xs font-medium text-slate-500">
+                  O agregar un link externo (los links de YouTube o Vimeo se muestran con reproductor)
+                </p>
                 <AddAttachmentLinkForm levelId={levelId} courseId={courseId} classId={classId} />
               </div>
             </div>
