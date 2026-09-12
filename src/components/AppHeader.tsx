@@ -11,7 +11,7 @@ export async function AppHeader() {
         <Link href="/lobby" className="flex items-center gap-3">
           <Logo size={36} />
           <span className="text-base font-semibold tracking-tight text-slate-900">
-            Instituto de Ingles
+            IEC English Institute
           </span>
         </Link>
 

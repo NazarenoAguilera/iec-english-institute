@@ -7,7 +7,7 @@ export function InstituteFooter() {
         <div className="flex items-center gap-3">
           <Logo size={32} />
           <div>
-            <p className="font-medium text-slate-700">Instituto de Ingles</p>
+            <p className="font-medium text-slate-700">IEC English Institute</p>
             <p className="text-xs text-slate-400">Plataforma de clases</p>
           </div>
         </div>

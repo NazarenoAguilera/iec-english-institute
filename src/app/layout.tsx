@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Instituto de Ingles",
-  description: "Plataforma de clases del Instituto de Ingles",
+  title: "IEC English Institute",
+  description: "Plataforma de clases del IEC English Institute",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

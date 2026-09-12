@@ -14,7 +14,7 @@ export default async function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 text-center">
       <Logo size={64} />
       <div>
-        <h1 className="text-3xl font-semibold text-slate-900">Instituto de Ingles</h1>
+        <h1 className="text-3xl font-semibold text-slate-900">IEC English Institute</h1>
         <p className="mt-2 text-slate-500">Plataforma de clases para profesores y alumnos</p>
       </div>
       <div className="flex gap-3">

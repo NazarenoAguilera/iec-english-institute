@@ -96,7 +96,7 @@ export default function RegisterPage() {
       </div>
 
       <p className="max-w-md text-center text-xs text-slate-400">
-        Instituto de Ingles es una plataforma educativa. Tus datos se usan
+        IEC English Institute es una plataforma educativa. Tus datos se usan
         unicamente para gestionar tus clases. Si sos menor de edad, te
         recomendamos registrarte con la supervision de un padre, madre o tutor.
       </p>
