@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { updateCourse, deleteCourse } from "@/lib/actions/content";
 import { ProgressBar } from "@/components/ProgressBar";
+import { DeleteButton } from "@/components/DeleteButton";
 
 export function CourseRow({
   levelId,
@@ -88,11 +89,10 @@ export function CourseRow({
           >
             Editar
           </button>
-          <form action={deleteCourse.bind(null, levelId, course.id)}>
-            <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
-              Eliminar
-            </button>
-          </form>
+          <DeleteButton
+            action={deleteCourse.bind(null, levelId, course.id)}
+            confirmMessage={`¿Eliminar el curso "${course.title}"? Se eliminaran tambien todas sus clases y contenido. Esta accion no se puede deshacer.`}
+          />
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { deleteAttachment } from "@/lib/actions/content";
 import { getEmbedInfo } from "@/lib/mediaEmbed";
+import { DeleteButton } from "@/components/DeleteButton";
 
 const ATTACHMENT_TYPE_STYLES: Record<string, { label: string; className: string }> = {
   PDF: { label: "PDF", className: "bg-blue-100 text-blue-700" },
@@ -42,14 +43,10 @@ export function AttachmentCard({
           </span>
         </a>
         {isTeacher && (
-          <form action={deleteAttachment.bind(null, levelId, courseId, classId, attachment.id)}>
-            <button
-              type="submit"
-              className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline"
-            >
-              Eliminar
-            </button>
-          </form>
+          <DeleteButton
+            action={deleteAttachment.bind(null, levelId, courseId, classId, attachment.id)}
+            confirmMessage="¿Eliminar este material adjunto? Esta accion no se puede deshacer."
+          />
         )}
       </div>
 

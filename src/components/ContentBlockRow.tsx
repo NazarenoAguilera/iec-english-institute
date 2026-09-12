@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateContentBlock, deleteContentBlock } from "@/lib/actions/content";
+import { DeleteButton } from "@/components/DeleteButton";
 
 export function ContentBlockRow({
   levelId,
@@ -77,11 +78,10 @@ export function ContentBlockRow({
           >
             Editar
           </button>
-          <form action={deleteContentBlock.bind(null, levelId, courseId, classId, block.id)}>
-            <button type="submit" className="text-xs font-medium text-red-500 hover:text-red-700 hover:underline">
-              Eliminar
-            </button>
-          </form>
+          <DeleteButton
+            action={deleteContentBlock.bind(null, levelId, courseId, classId, block.id)}
+            confirmMessage="¿Eliminar este fragmento de contenido? Esta accion no se puede deshacer."
+          />
         </div>
       )}
     </div>
