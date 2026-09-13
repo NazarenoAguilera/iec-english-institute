@@ -26,6 +26,10 @@ const teacherSchema = z.object({
 export type RegisterResult = { success: true } | { success: false; error: string };
 
 export async function registerUser(formData: FormData): Promise<RegisterResult> {
+  if (formData.get("acceptPrivacy") !== "on") {
+    return { success: false, error: "Tenes que aceptar la politica de privacidad" };
+  }
+
   const role = formData.get("role");
   const schema = role === "TEACHER" ? teacherSchema : studentSchema;
 

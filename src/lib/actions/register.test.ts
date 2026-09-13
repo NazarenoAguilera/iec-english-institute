@@ -15,6 +15,7 @@ function studentFormData(overrides: Record<string, string> = {}) {
   data.set("email", overrides.email ?? "alumno@test.com");
   data.set("password", overrides.password ?? "password123");
   data.set("role", "STUDENT");
+  data.set("acceptPrivacy", overrides.acceptPrivacy ?? "on");
   return data;
 }
 
@@ -25,12 +26,23 @@ function teacherFormData(overrides: Record<string, string> = {}) {
   data.set("password", overrides.password ?? "password123");
   data.set("role", "TEACHER");
   data.set("matricula", overrides.matricula ?? "PROF-0001");
+  data.set("acceptPrivacy", overrides.acceptPrivacy ?? "on");
   return data;
 }
 
 describe("registerUser", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("rejects registration when the privacy policy checkbox is not accepted", async () => {
+    const data = studentFormData();
+    data.delete("acceptPrivacy");
+
+    const result = await registerUser(data);
+
+    expect(result).toEqual({ success: false, error: "Tenes que aceptar la politica de privacidad" });
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
   });
 
   it("creates a student when the email is not taken", async () => {

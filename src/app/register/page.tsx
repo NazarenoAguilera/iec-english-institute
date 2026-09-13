@@ -83,6 +83,20 @@ export default function RegisterPage() {
             />
           )}
 
+          <label className="flex items-start gap-2 text-xs text-slate-500">
+            <input
+              type="checkbox"
+              name="acceptPrivacy"
+              required
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            />
+            Acepto la{" "}
+            <Link href="/privacidad" target="_blank" className="font-medium text-sky-600 hover:underline">
+              politica de privacidad
+            </Link>
+            .
+          </label>
+
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           <button
@@ -106,11 +120,6 @@ export default function RegisterPage() {
         IEC English Institute es una plataforma educativa. Tus datos se usan
         unicamente para gestionar tus clases. Si sos menor de edad, te
         recomendamos registrarte con la supervision de un padre, madre o tutor.
-        Mas info en nuestra{" "}
-        <Link href="/privacidad" className="underline hover:text-slate-600">
-          politica de privacidad
-        </Link>
-        .
       </p>
     </main>
   );
