@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# These are placeholder values, not real credentials. They exist only so the
+# app's env validation (src/env.ts) passes during the build's type-check —
+# nothing in CI ever connects to a real database.
+env:
+  DATABASE_URL: "postgresql://user:pass@localhost:5432/ci_dummy"
+  DIRECT_URL: "postgresql://user:pass@localhost:5432/ci_dummy"
+  AUTH_SECRET: "ci-dummy-secret"
+  SUPABASE_URL: "https://example.supabase.co"
+  SUPABASE_SERVICE_ROLE_KEY: "ci-dummy-key"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run test
+
+      - name: Type-check and build (no real database involved)
+        run: npx next build
