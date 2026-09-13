@@ -1,0 +1,92 @@
+import { describe, expect, it, beforeEach, vi } from "vitest";
+import type { DeepMockProxy } from "vitest-mock-extended";
+import type { PrismaClient } from "@prisma/client";
+
+vi.mock("@/lib/prisma");
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
+
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { createMatricula, deleteMatricula } from "@/lib/actions/matriculas";
+
+const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
+const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
+
+function session(role: "TEACHER" | "STUDENT") {
+  return { user: { id: "u1", role } } as never;
+}
+
+describe("createMatricula", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("rejects when the caller is not a teacher", async () => {
+    authMock.mockResolvedValue(session("STUDENT"));
+
+    await expect(createMatricula()).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    expect(prismaMock.validMatricula.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects when there is no session", async () => {
+    authMock.mockResolvedValue(null);
+
+    await expect(createMatricula()).rejects.toThrow("Solo un profesor puede realizar esta accion");
+  });
+
+  it("issues the next sequential code for a teacher", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.validMatricula.findMany.mockResolvedValue([
+      { code: "PROF-0001" },
+      { code: "PROF-0002" },
+    ] as never);
+    prismaMock.validMatricula.create.mockResolvedValue({} as never);
+
+    const code = await createMatricula();
+
+    expect(code).toBe("PROF-0003");
+    expect(prismaMock.validMatricula.create).toHaveBeenCalledWith({ data: { code: "PROF-0003" } });
+  });
+});
+
+describe("deleteMatricula", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("rejects deleting a matricula that is already used", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.validMatricula.findUnique.mockResolvedValue({
+      id: "m1",
+      code: "PROF-0001",
+      usedByUserId: "someone",
+    } as never);
+
+    await expect(deleteMatricula("m1")).rejects.toThrow(
+      "No se puede eliminar una matricula ya utilizada"
+    );
+    expect(prismaMock.validMatricula.delete).not.toHaveBeenCalled();
+  });
+
+  it("deletes an unused matricula", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.validMatricula.findUnique.mockResolvedValue({
+      id: "m1",
+      code: "PROF-0001",
+      usedByUserId: null,
+    } as never);
+    prismaMock.validMatricula.delete.mockResolvedValue({} as never);
+
+    await deleteMatricula("m1");
+
+    expect(prismaMock.validMatricula.delete).toHaveBeenCalledWith({ where: { id: "m1" } });
+  });
+
+  it("rejects when the caller is not a teacher", async () => {
+    authMock.mockResolvedValue(session("STUDENT"));
+
+    await expect(deleteMatricula("m1")).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    expect(prismaMock.validMatricula.findUnique).not.toHaveBeenCalled();
+  });
+});
