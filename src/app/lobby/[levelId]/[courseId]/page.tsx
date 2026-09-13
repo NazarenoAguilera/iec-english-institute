@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { CreateClassForm } from "@/components/CreateClassForm";
+import { BulkCreateClassesForm } from "@/components/BulkCreateClassesForm";
 import { ClassRow } from "@/components/ClassRow";
 import { ProgressBar } from "@/components/ProgressBar";
 
@@ -85,6 +86,7 @@ export default async function CoursePage({
           <div className="mt-8">
             <h2 className="mb-2 text-sm font-semibold text-slate-700">Crear clase nueva</h2>
             <CreateClassForm levelId={levelId} courseId={courseId} />
+            <BulkCreateClassesForm levelId={levelId} courseId={courseId} />
           </div>
         )}
       </main>

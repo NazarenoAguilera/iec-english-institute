@@ -180,6 +180,58 @@ export async function createClass(
   revalidatePath(`/lobby/${levelId}/${courseId}`);
 }
 
+const MAX_BULK_CLASSES = 50;
+
+export async function createClassesBulk(levelId: string, courseId: string, rawText: string) {
+  const teacher = await requireTeacher();
+
+  const lines = rawText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length === 0) {
+    throw new Error("Pega al menos un titulo de clase, uno por linea");
+  }
+  if (lines.length > MAX_BULK_CLASSES) {
+    throw new Error(`Podes cargar hasta ${MAX_BULK_CLASSES} clases a la vez`);
+  }
+
+  const parsedClasses = lines.map((line) => {
+    const [titlePart, ...descriptionParts] = line.split("|");
+    return {
+      title: parseOrThrow(titleSchema, titlePart),
+      description: parseOrThrow(optionalTextSchema, descriptionParts.join("|")),
+    };
+  });
+
+  try {
+    const startIndex = await prisma.class.count({ where: { courseId } });
+    await prisma.class.createMany({
+      data: parsedClasses.map((cls, i) => ({
+        courseId,
+        title: cls.title,
+        description: cls.description,
+        orderIndex: startIndex + i,
+        createdById: teacher.id,
+      })),
+    });
+  } catch (err) {
+    throw toActionError(err, "createClassesBulk");
+  }
+
+  const count = parsedClasses.length;
+  await notifyRole(
+    Role.STUDENT,
+    NotificationType.NEW_CONTENT,
+    `${count} clase${count === 1 ? "" : "s"} nueva${count === 1 ? "" : "s"} en el curso`,
+    `/lobby/${levelId}/${courseId}`
+  );
+
+  revalidatePath(`/lobby/${levelId}/${courseId}`);
+  return count;
+}
+
 export async function updateClass(
   levelId: string,
   courseId: string,
