@@ -5,6 +5,8 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { ProgressBar } from "@/components/ProgressBar";
+import { DeleteButton } from "@/components/DeleteButton";
+import { deleteStudent } from "@/lib/actions/students";
 
 export const metadata: Metadata = {
   title: "Progreso de alumnos · IEC English Institute",
@@ -90,6 +92,11 @@ export default async function ProgresoPage() {
                     : "Sin actividad todavia"}
                 </p>
               </div>
+              <DeleteButton
+                action={deleteStudent.bind(null, row.id)}
+                label="Dar de baja"
+                confirmMessage={`¿Dar de baja a ${row.name}? Se elimina su cuenta, progreso y comentarios. Esta accion no se puede deshacer.`}
+              />
             </div>
           ))}
           {rows.length === 0 && (
