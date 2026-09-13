@@ -51,10 +51,6 @@ export default function PrivacyPage() {
               el material que subis o que un profesor sube para vos (archivos, links).
             </li>
           </ul>
-          <p>
-            Si te registras con Google, recibimos tu nombre y email de esa cuenta para crear tu
-            perfil, pero nunca vemos ni guardamos tu contraseña de Google.
-          </p>
         </Section>
 
         <Section title="2. Para que usamos esta informacion">
@@ -80,10 +76,6 @@ export default function PrivacyPage() {
             <li>
               <span className="font-medium text-slate-700">Vercel</span>: aloja la aplicacion
               web.
-            </li>
-            <li>
-              <span className="font-medium text-slate-700">Google</span>: si elegis iniciar
-              sesion con Google, verifica tu identidad para crear tu cuenta.
             </li>
             <li>
               <span className="font-medium text-slate-700">Resend</span>: envia el email de

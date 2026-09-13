@@ -4,8 +4,6 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL es obligatoria"),
   DIRECT_URL: z.string().min(1, "DIRECT_URL es obligatoria"),
   AUTH_SECRET: z.string().min(1, "AUTH_SECRET es obligatoria"),
-  AUTH_GOOGLE_ID: z.string().min(1, "AUTH_GOOGLE_ID es obligatoria"),
-  AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET es obligatoria"),
   SUPABASE_URL: z.string().url("SUPABASE_URL debe ser una URL valida"),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, "SUPABASE_SERVICE_ROLE_KEY es obligatoria"),
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("class-materials"),

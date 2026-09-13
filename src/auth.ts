@@ -1,8 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
-import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -77,28 +75,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
-    Google,
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider !== "google") return true;
-      if (!user.email) return false;
-
-      let dbUser = await prisma.user.findUnique({ where: { email: user.email } });
-      if (!dbUser) {
-        dbUser = await prisma.user.create({
-          data: {
-            email: user.email,
-            name: user.name ?? user.email,
-            role: Role.STUDENT,
-          },
-        });
-      }
-
-      user.id = dbUser.id;
-      user.role = dbUser.role;
-      return true;
-    },
     jwt({ token, user }) {
       if (user) {
         token.id = user.id as string;
