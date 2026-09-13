@@ -8,6 +8,8 @@ import { FormField } from "@/components/FormField";
 import { Logo } from "@/components/Logo";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
+const MAX_FAILED_ATTEMPTS = 5;
+
 function LoginNotice() {
   const params = useSearchParams();
   if (params.get("reset") === "1") {
@@ -44,7 +46,11 @@ export default function LoginPage() {
       });
 
       if (!result || result.error) {
-        setError("Email o contraseña incorrectos");
+        setError(
+          result?.code === "account_locked"
+            ? `Tu cuenta se bloqueo temporalmente por ${MAX_FAILED_ATTEMPTS} intentos fallidos. Intenta de nuevo en unos minutos.`
+            : "Email o contraseña incorrectos"
+        );
         setPassword("");
         return;
       }

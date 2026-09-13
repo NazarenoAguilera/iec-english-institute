@@ -1,9 +1,16 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_MINUTES = 15;
+
+class AccountLockedError extends CredentialsSignin {
+  code = "account_locked";
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
@@ -28,9 +35,38 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
+        const now = new Date();
+        if (user.lockedUntil && user.lockedUntil > now) {
+          throw new AccountLockedError();
+        }
+
         const passwordMatches = await bcrypt.compare(password, user.passwordHash);
         if (!passwordMatches) {
+          const lockExpired = user.lockedUntil !== null && user.lockedUntil <= now;
+          const attempts = lockExpired ? 1 : user.failedLoginAttempts + 1;
+          const shouldLock = attempts >= MAX_FAILED_ATTEMPTS;
+
+          await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              failedLoginAttempts: shouldLock ? 0 : attempts,
+              lockedUntil: shouldLock
+                ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000)
+                : null,
+            },
+          });
+
+          if (shouldLock) {
+            throw new AccountLockedError();
+          }
           return null;
+        }
+
+        if (user.failedLoginAttempts > 0 || user.lockedUntil) {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { failedLoginAttempts: 0, lockedUntil: null },
+          });
         }
 
         return {

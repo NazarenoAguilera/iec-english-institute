@@ -27,13 +27,15 @@ enum NotificationType {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  passwordHash  String?
-  name          String
-  role          Role
-  matriculaUsed String?
-  createdAt     DateTime @default(now())
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String?
+  name                String
+  role                Role
+  matriculaUsed       String?
+  createdAt           DateTime  @default(now())
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
 
   classesCreated      Class[]              @relation("ClassCreatedBy")
   attachments         Attachment[]
