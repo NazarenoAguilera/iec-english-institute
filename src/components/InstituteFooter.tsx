@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 
 export function InstituteFooter() {
@@ -19,6 +20,12 @@ export function InstituteFooter() {
           <p className="font-medium text-slate-700">Contacto</p>
           <p>contacto@iecenglishinstitute.edu.ar</p>
           <p>+54 11 0000-0000</p>
+        </div>
+        <div>
+          <p className="font-medium text-slate-700">Legal</p>
+          <Link href="/privacidad" className="hover:underline">
+            Politica de privacidad
+          </Link>
         </div>
       </div>
     </footer>

@@ -119,6 +119,11 @@ export default function RegisterPage() {
         IEC English Institute es una plataforma educativa. Tus datos se usan
         unicamente para gestionar tus clases. Si sos menor de edad, te
         recomendamos registrarte con la supervision de un padre, madre o tutor.
+        Mas info en nuestra{" "}
+        <Link href="/privacidad" className="underline hover:text-slate-600">
+          politica de privacidad
+        </Link>
+        .
       </p>
     </main>
   );
