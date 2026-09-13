@@ -20,8 +20,10 @@ export function NotificationBell({
   unreadCount: number;
 }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const DROPDOWN_WIDTH = 288;
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -35,6 +37,11 @@ export function NotificationBell({
 
   function toggleOpen() {
     const next = !open;
+    if (next && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const left = Math.min(rect.left, window.innerWidth - DROPDOWN_WIDTH - 16);
+      setPosition({ top: rect.bottom + 8, left: Math.max(16, left) });
+    }
     setOpen(next);
     if (next && unreadCount > 0) {
       markAllNotificationsRead().then(() => router.refresh());
@@ -56,8 +63,11 @@ export function NotificationBell({
         )}
       </button>
 
-      {open && (
-        <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+      {open && position && (
+        <div
+          style={{ top: position.top, left: position.left, width: DROPDOWN_WIDTH }}
+          className="fixed z-20 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+        >
           <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
             Notificaciones
           </p>
