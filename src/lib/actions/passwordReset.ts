@@ -9,6 +9,7 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { toActionError } from "@/lib/actionError";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+const RESET_REQUEST_COOLDOWN_MS = 5 * 60 * 1000;
 
 const emailSchema = z.string().trim().email("Email invalido");
 const passwordSchema = z.string().min(8, "La contraseña debe tener al menos 8 caracteres");
@@ -37,6 +38,16 @@ export async function requestPasswordReset(email: string): Promise<PasswordReset
 
     // Always report success so this can't be used to enumerate registered emails.
     if (!user || !user.passwordHash) {
+      return { success: true };
+    }
+
+    const lastToken = await prisma.passwordResetToken.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    // Silently no-op within the cooldown so a script can't spam this account's
+    // inbox or burn through the daily email quota.
+    if (lastToken && Date.now() - lastToken.createdAt.getTime() < RESET_REQUEST_COOLDOWN_MS) {
       return { success: true };
     }
 
