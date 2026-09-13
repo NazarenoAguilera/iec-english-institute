@@ -1,12 +1,31 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { FormField } from "@/components/FormField";
 import { Logo } from "@/components/Logo";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+
+function LoginNotice() {
+  const params = useSearchParams();
+  if (params.get("reset") === "1") {
+    return (
+      <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        Tu contraseña se actualizo. Ya podes iniciar sesion.
+      </p>
+    );
+  }
+  if (params.get("registered") === "1") {
+    return (
+      <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        Tu cuenta se creo con exito. Ya podes iniciar sesion.
+      </p>
+    );
+  }
+  return null;
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -41,6 +60,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="mb-6 text-xl font-semibold text-slate-900">Iniciar sesion</h1>
 
+        <Suspense fallback={null}>
+          <LoginNotice />
+        </Suspense>
+
         <form action={handleSubmit} className="flex flex-col gap-4">
           <FormField label="Email" name="email" type="email" required value={email} onChange={setEmail} />
           <FormField
@@ -53,6 +76,12 @@ export default function LoginPage() {
           />
 
           {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <div className="-mt-2 text-right">
+            <Link href="/forgot-password" className="text-xs font-medium text-sky-600 hover:underline">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
 
           <button
             type="submit"

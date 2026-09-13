@@ -2,11 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AttachmentType } from "@prisma/client";
+import { AttachmentType, NotificationType, Role } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { supabaseAdmin, STORAGE_BUCKET } from "@/lib/supabaseAdmin";
 import { toActionError } from "@/lib/actionError";
+import { notifyRole } from "@/lib/actions/notifications";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -66,6 +67,11 @@ async function requireTeacher() {
     throw new Error("Solo un profesor puede realizar esta accion");
   }
   return session.user;
+}
+
+async function classTitleOf(classId: string): Promise<string> {
+  const cls = await prisma.class.findUnique({ where: { id: classId }, select: { title: true } });
+  return cls?.title ?? "una clase";
 }
 
 async function requireUser() {
@@ -147,9 +153,10 @@ export async function createClass(
   const cleanTitle = parseOrThrow(titleSchema, title);
   const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
+  let newClassId: string;
   try {
     const count = await prisma.class.count({ where: { courseId } });
-    await prisma.class.create({
+    const newClass = await prisma.class.create({
       data: {
         courseId,
         title: cleanTitle,
@@ -158,9 +165,17 @@ export async function createClass(
         createdById: teacher.id,
       },
     });
+    newClassId = newClass.id;
   } catch (err) {
     throw toActionError(err, "createClass");
   }
+
+  await notifyRole(
+    Role.STUDENT,
+    NotificationType.NEW_CONTENT,
+    `Nueva clase disponible: "${cleanTitle}"`,
+    `/lobby/${levelId}/${courseId}/${newClassId}`
+  );
 
   revalidatePath(`/lobby/${levelId}/${courseId}`);
 }
@@ -218,6 +233,13 @@ export async function addContentBlock(
   } catch (err) {
     throw toActionError(err, "addContentBlock");
   }
+
+  await notifyRole(
+    Role.STUDENT,
+    NotificationType.NEW_CONTENT,
+    `Nuevo contenido en "${await classTitleOf(classId)}"`,
+    `/lobby/${levelId}/${courseId}/${classId}`
+  );
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -286,6 +308,13 @@ export async function addAttachmentLink(
     throw toActionError(err, "addAttachmentLink");
   }
 
+  await notifyRole(
+    Role.STUDENT,
+    NotificationType.NEW_CONTENT,
+    `Nuevo material en "${await classTitleOf(classId)}"`,
+    `/lobby/${levelId}/${courseId}/${classId}`
+  );
+
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
 
@@ -340,6 +369,13 @@ export async function addAttachmentFile(
     await supabaseAdmin.storage.from(STORAGE_BUCKET).remove([path]);
     throw toActionError(err, "addAttachmentFile");
   }
+
+  await notifyRole(
+    Role.STUDENT,
+    NotificationType.NEW_CONTENT,
+    `Nuevo material en "${await classTitleOf(classId)}"`,
+    `/lobby/${levelId}/${courseId}/${classId}`
+  );
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);
 }
@@ -412,6 +448,15 @@ export async function addComment(
     });
   } catch (err) {
     throw toActionError(err, "addComment");
+  }
+
+  if (user.role === Role.STUDENT) {
+    await notifyRole(
+      Role.TEACHER,
+      NotificationType.NEW_COMMENT,
+      `${user.name} comento en "${await classTitleOf(classId)}"`,
+      `/lobby/${levelId}/${courseId}/${classId}`
+    );
   }
 
   revalidatePath(`/lobby/${levelId}/${courseId}/${classId}`);

@@ -9,6 +9,8 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().url("SUPABASE_URL debe ser una URL valida"),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, "SUPABASE_SERVICE_ROLE_KEY es obligatoria"),
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("class-materials"),
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(1).default("IEC English Institute <onboarding@resend.dev>"),
 });
 
 const parsed = envSchema.safeParse(process.env);

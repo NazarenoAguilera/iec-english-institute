@@ -21,6 +21,11 @@ enum AttachmentType {
   IMAGE
 }
 
+enum NotificationType {
+  NEW_CONTENT
+  NEW_COMMENT
+}
+
 model User {
   id            String   @id @default(cuid())
   email         String   @unique
@@ -30,10 +35,36 @@ model User {
   matriculaUsed String?
   createdAt     DateTime @default(now())
 
-  classesCreated Class[]      @relation("ClassCreatedBy")
-  attachments    Attachment[]
-  comments       Comment[]
-  completions    ClassCompletion[]
+  classesCreated      Class[]              @relation("ClassCreatedBy")
+  attachments         Attachment[]
+  comments            Comment[]
+  completions         ClassCompletion[]
+  passwordResetTokens PasswordResetToken[]
+  notifications       Notification[]
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  message   String
+  link      String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read])
 }
 
 model ValidMatricula {
