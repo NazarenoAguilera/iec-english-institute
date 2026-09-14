@@ -6,6 +6,10 @@ vi.mock("@/lib/prisma");
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/actions/notifications", () => ({ notifyRole: vi.fn() }));
+// content.ts imports this at module scope; without the mock, importing it
+// here would construct a real Supabase client (and its realtime websocket),
+// which is unnecessary for these tests and breaks in some Node/CI runtimes.
+vi.mock("@/lib/supabaseAdmin", () => ({ supabaseAdmin: {}, STORAGE_BUCKET: "test-bucket" }));
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
