@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { updateLevel } from "@/lib/actions/content";
+import { updateLevel, deleteLevel } from "@/lib/actions/content";
 import { ProgressBar } from "@/components/ProgressBar";
+import { DeleteButton } from "@/components/DeleteButton";
 
 export function LevelCard({
   level,
@@ -90,15 +91,18 @@ export function LevelCard({
             <p className="text-lg font-semibold text-slate-900">{level.name}</p>
           </div>
           {isTeacher && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsEditing(true);
-              }}
-              className="shrink-0 text-xs font-medium text-sky-600 hover:underline"
-            >
-              Editar
-            </button>
+            <div className="flex shrink-0 gap-2" onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={() => setIsEditing(true)}
+                className="text-xs font-medium text-sky-600 hover:underline"
+              >
+                Editar
+              </button>
+              <DeleteButton
+                action={deleteLevel.bind(null, level.id)}
+                confirmMessage={`¿Eliminar el nivel "${level.name}"? Se eliminaran tambien todos sus cursos, clases y contenido. Esta accion no se puede deshacer.`}
+              />
+            </div>
           )}
         </div>
 

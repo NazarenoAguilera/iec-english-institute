@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { InstituteFooter } from "@/components/InstituteFooter";
 import { LevelCard } from "@/components/LevelCard";
+import { CreateLevelForm } from "@/components/CreateLevelForm";
 import { getLevelIcon } from "@/lib/levelIcons";
 
 const LEVEL_ACCENTS = [
@@ -171,6 +172,13 @@ export default async function LobbyPage() {
             />
           ))}
         </div>
+
+        {isTeacher && (
+          <div className="mt-8 rounded-xl border border-sky-100 bg-white p-4">
+            <h2 className="mb-2 text-sm font-semibold text-slate-700">Crear nivel nuevo</h2>
+            <CreateLevelForm />
+          </div>
+        )}
       </main>
       <InstituteFooter />
     </div>

@@ -14,7 +14,13 @@ vi.mock("@/lib/supabaseAdmin", () => ({ supabaseAdmin: {}, STORAGE_BUCKET: "test
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { notifyRole } from "@/lib/actions/notifications";
-import { deleteClass, addComment, createClassesBulk } from "@/lib/actions/content";
+import {
+  deleteClass,
+  addComment,
+  createClassesBulk,
+  createLevel,
+  deleteLevel,
+} from "@/lib/actions/content";
 
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
@@ -149,5 +155,50 @@ describe("createClassesBulk", () => {
       "Podes cargar hasta 50 clases a la vez"
     );
     expect(prismaMock.class.createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("createLevel", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("rejects when the caller is not a teacher", async () => {
+    authMock.mockResolvedValue(session("STUDENT"));
+
+    await expect(createLevel("C2")).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    expect(prismaMock.level.create).not.toHaveBeenCalled();
+  });
+
+  it("creates the level at the end of the existing order", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.level.count.mockResolvedValue(7);
+    prismaMock.level.create.mockResolvedValue({} as never);
+
+    await createLevel("C2");
+
+    expect(prismaMock.level.create).toHaveBeenCalledWith({ data: { name: "C2", order: 7 } });
+  });
+});
+
+describe("deleteLevel", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("rejects when the caller is not a teacher", async () => {
+    authMock.mockResolvedValue(session("STUDENT"));
+
+    await expect(deleteLevel("l1")).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    expect(prismaMock.level.delete).not.toHaveBeenCalled();
+  });
+
+  it("deletes the level when the caller is a teacher", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.level.delete.mockResolvedValue({} as never);
+
+    await deleteLevel("l1");
+
+    expect(prismaMock.level.delete).toHaveBeenCalledWith({ where: { id: "l1" } });
   });
 });

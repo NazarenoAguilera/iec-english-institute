@@ -82,6 +82,34 @@ async function requireUser() {
   return session.user;
 }
 
+export async function createLevel(name: string) {
+  await requireTeacher();
+  const cleanName = parseOrThrow(nameSchema, name);
+
+  try {
+    const count = await prisma.level.count();
+    await prisma.level.create({
+      data: { name: cleanName, order: count },
+    });
+  } catch (err) {
+    throw toActionError(err, "createLevel");
+  }
+
+  revalidatePath("/lobby");
+}
+
+export async function deleteLevel(levelId: string) {
+  await requireTeacher();
+
+  try {
+    await prisma.level.delete({ where: { id: levelId } });
+  } catch (err) {
+    throw toActionError(err, "deleteLevel");
+  }
+
+  revalidatePath("/lobby");
+}
+
 export async function updateLevel(levelId: string, name: string, description: string) {
   await requireTeacher();
   const cleanName = parseOrThrow(nameSchema, name);
