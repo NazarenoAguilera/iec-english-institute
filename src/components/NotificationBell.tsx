@@ -13,8 +13,6 @@ type NotificationItem = {
   read: boolean;
 };
 
-const DROPDOWN_WIDTH = 340;
-
 export function NotificationBell({
   notifications,
   unreadCount,
@@ -23,7 +21,6 @@ export function NotificationBell({
   unreadCount: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -47,12 +44,6 @@ export function NotificationBell({
 
   function toggleOpen() {
     const next = !open;
-    if (next && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const width = Math.min(DROPDOWN_WIDTH, window.innerWidth - 32);
-      const left = Math.min(rect.right - width, window.innerWidth - width - 16);
-      setPosition({ top: rect.bottom + 8, left: Math.max(16, left) });
-    }
     setOpen(next);
     if (next && unreadCount > 0) {
       markAllNotificationsRead().then(() => router.refresh());
@@ -75,11 +66,8 @@ export function NotificationBell({
         )}
       </button>
 
-      {open && position && (
-        <div
-          style={{ top: position.top, left: position.left, width: Math.min(DROPDOWN_WIDTH, 360) }}
-          className="fixed z-50 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
-        >
+      {open && (
+        <div className="absolute right-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
           <p className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">
             Notificaciones
           </p>
