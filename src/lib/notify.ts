@@ -41,3 +41,23 @@ export async function notifyRole(
     options
   );
 }
+
+/** Administradores puros y profesores con permisos de administración. */
+export async function notifyAdmins(
+  type: NotificationType,
+  message: string,
+  link: string,
+  options: NotifyOptions = {}
+) {
+  const users = await prisma.user.findMany({
+    where: { OR: [{ role: "ADMIN" }, { isAdmin: true }] },
+    select: { id: true },
+  });
+  await notifyUsers(
+    users.map((u) => u.id),
+    type,
+    message,
+    link,
+    options
+  );
+}

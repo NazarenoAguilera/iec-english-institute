@@ -23,6 +23,12 @@ const SECTIONS: { href: string; title: string; description: string; icon: IconNa
     icon: "card",
   },
   {
+    href: "/lobby/administracion/tareas",
+    title: "Tareas automáticas",
+    description: "Si los avisos diarios (fechas, cuota, asistencia) se están enviando bien.",
+    icon: "clock",
+  },
+  {
     href: "/lobby/administracion/contacto",
     title: "Datos de contacto",
     description: "Dirección, teléfono y email que se muestran en el pie de página.",

@@ -51,6 +51,24 @@ export function todayArgentina(now: Date = new Date()): Date {
   return new Date(`${parts}T00:00:00.000Z`);
 }
 
+/** "21/09/2026 12:03", en hora de Argentina. */
+export function formatDateTimeArgentina(date: Date): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("es-AR", {
+      timeZone: TIME_ZONE,
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
+}
+
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);
 }

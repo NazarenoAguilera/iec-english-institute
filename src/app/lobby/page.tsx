@@ -11,6 +11,7 @@ import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { SetupChecklist } from "@/components/SetupChecklist";
 import { buildSetupSteps, setupPending } from "@/lib/setup";
 import { hasContact } from "@/lib/contact";
+import { jobHealth } from "@/lib/jobs/status";
 import { getContactInfo } from "@/lib/siteSettings";
 import { Icon } from "@/components/Icon";
 import { Card, EmptyState, SectionTitle, StatCard, buttonClass } from "@/components/ui";
@@ -198,6 +199,11 @@ async function StaffHome({ user }: { user: CurrentUser }) {
   const year = currentYear();
   const teacherFilter = user.role === "TEACHER" ? { teacherId: user.id } : {};
   const setupSteps = admin ? await loadSetupSteps(year) : null;
+  const lastJobRun = admin
+    ? await prisma.jobRun.findFirst({ orderBy: { startedAt: "desc" }, select: { startedAt: true, ok: true } })
+    : null;
+  const jobProblem = admin ? jobHealth(lastJobRun) : "ok";
+  const hasJobProblem = jobProblem === "failed" || jobProblem === "stale";
 
   const [groups, groupCount, activeStudents, levels, classes, unlinkedAccounts, unassignedGroups] = await Promise.all([
     prisma.group.findMany({
@@ -265,7 +271,7 @@ async function StaffHome({ user }: { user: CurrentUser }) {
         <StatCard icon="book" label="Clases cargadas" value={classes} tone="amber" />
       </div>
 
-      {(unlinkedAccounts > 0 || unassignedGroups > 0) && (
+      {(unlinkedAccounts > 0 || unassignedGroups > 0 || hasJobProblem) && (
         <Card className="mb-10 border-amber-200 bg-amber-50/60">
           <div className="flex items-start gap-3">
             <Icon name="alert" className="mt-0.5 h-5 w-5 text-amber-600" />
@@ -277,6 +283,16 @@ async function StaffHome({ user }: { user: CurrentUser }) {
                     {unlinkedAccounts} cuenta{unlinkedAccounts === 1 ? "" : "s"} de alumnos sin vincular a una lista.{" "}
                     <Link href="/lobby/alumnos" className="font-semibold underline">
                       Revisar
+                    </Link>
+                  </li>
+                )}
+                {hasJobProblem && (
+                  <li>
+                    {jobProblem === "failed"
+                      ? "La última tarea automática tuvo errores: algunos avisos pueden no haberse enviado."
+                      : "La tarea automática no corre desde hace más de un día y medio: los avisos pueden no estar saliendo."}{" "}
+                    <Link href="/lobby/administracion/tareas" className="font-semibold underline">
+                      Ver detalle
                     </Link>
                   </li>
                 )}

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { env } from "@/env";
-import { runDailyJobs } from "@/lib/jobs/runDaily";
+import { runAndRecordDailyJobs } from "@/lib/jobs/recordRun";
 
 export const dynamic = "force-dynamic";
 
@@ -22,5 +22,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  return Response.json(await runDailyJobs());
+  const result = await runAndRecordDailyJobs();
+  // Un 500 hace que Vercel también marque la corrida como fallida.
+  return Response.json(result, { status: result.ok ? 200 : 500 });
 }
