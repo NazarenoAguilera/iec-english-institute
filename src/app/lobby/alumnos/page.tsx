@@ -7,6 +7,9 @@ import { currentYear } from "@/lib/access";
 import { isAdmin, isStaff } from "@/lib/permissions";
 import { compareByLastName, normalizeName } from "@/lib/names";
 import { LinkSuggestionButton } from "@/components/LinkSuggestionButton";
+import { DeleteButton } from "@/components/DeleteButton";
+import { CleanOrphansButton } from "@/components/CleanOrphansButton";
+import { deleteRosterStudent } from "@/lib/actions/students";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionTitle, inputClass, buttonClass } from "@/components/ui";
 import Link from "next/link";
 
@@ -45,6 +48,8 @@ export default async function StudentsPage({
     orderBy: { name: "asc" },
     select: { id: true, name: true, email: true },
   });
+
+  const withoutGroup = admin ? await prisma.student.count({ where: { enrollments: { none: {} } } }) : 0;
 
   const linkable = students.filter((s) => !s.userId);
   const suggestions = unlinkedAccounts.map((account) => {
@@ -109,6 +114,14 @@ export default async function StudentsPage({
 
       <section>
         <SectionTitle>Alumnos en listas ({students.length})</SectionTitle>
+        {admin && withoutGroup > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3">
+            <p className="text-sm text-amber-900">
+              {withoutGroup} alumno{withoutGroup === 1 ? "" : "s"} no {withoutGroup === 1 ? "está" : "están"} en ningún grupo.
+            </p>
+            <CleanOrphansButton count={withoutGroup} />
+          </div>
+        )}
         <form className="mb-4 flex max-w-md gap-2">
           <input name="q" defaultValue={q ?? ""} placeholder="Buscar por nombre o email" aria-label="Buscar alumno" className={inputClass} />
           <button className={buttonClass("secondary")}>Buscar</button>
@@ -122,6 +135,7 @@ export default async function StudentsPage({
                   <th className="px-4 py-3 font-semibold">Alumno</th>
                   <th className="px-4 py-3 font-semibold">Grupos</th>
                   <th className="px-4 py-3 font-semibold">Cuenta</th>
+                  {admin && <th className="px-4 py-3 text-right font-semibold">Acciones</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -155,6 +169,15 @@ export default async function StudentsPage({
                         <Badge tone="slate">Sin cuenta</Badge>
                       )}
                     </td>
+                    {admin && (
+                      <td className="px-4 py-3 text-right">
+                        <DeleteButton
+                          label="Eliminar"
+                          action={deleteRosterStudent.bind(null, s.id)}
+                          confirmMessage={`¿Eliminar definitivamente a ${s.firstName} ${s.lastName} de la lista del instituto? Se borran también sus inscripciones, faltas y notas. Su cuenta, si tiene, no se elimina. Esta acción no se puede deshacer.`}
+                        />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

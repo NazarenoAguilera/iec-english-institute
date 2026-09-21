@@ -8,7 +8,7 @@ vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { deleteStudent } from "@/lib/actions/students";
+import { deleteRosterStudent, deleteStudent, deleteStudentsWithoutGroup } from "@/lib/actions/students";
 
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
@@ -60,5 +60,46 @@ describe("deleteStudent", () => {
     expect(prismaMock.comment.deleteMany).toHaveBeenCalledWith({ where: { authorId: "s1" } });
     expect(prismaMock.user.delete).toHaveBeenCalledWith({ where: { id: "s1" } });
     expect(prismaMock.$transaction).toHaveBeenCalled();
+  });
+});
+
+describe("deleteRosterStudent", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("is admin-only", async () => {
+    const me = loginAs("TEACHER");
+    prismaMock.user.findUnique.mockResolvedValue(me as never);
+
+    await expect(deleteRosterStudent("s1")).rejects.toThrow("Solo un administrador");
+    expect(prismaMock.student.delete).not.toHaveBeenCalled();
+  });
+
+  it("deletes the roster entry for an admin", async () => {
+    const me = loginAs("ADMIN");
+    prismaMock.user.findUnique.mockResolvedValue(me as never);
+    prismaMock.student.delete.mockResolvedValue({} as never);
+
+    await deleteRosterStudent("s1");
+
+    expect(prismaMock.student.delete).toHaveBeenCalledWith({ where: { id: "s1" } });
+  });
+
+  it("removes only the students that are in no group at all", async () => {
+    const me = loginAs("ADMIN");
+    prismaMock.user.findUnique.mockResolvedValue(me as never);
+    prismaMock.student.deleteMany.mockResolvedValue({ count: 3 });
+
+    expect(await deleteStudentsWithoutGroup()).toBe(3);
+    expect(prismaMock.student.deleteMany).toHaveBeenCalledWith({ where: { enrollments: { none: {} } } });
+  });
+
+  it("cannot mass-delete without admin permission", async () => {
+    const me = loginAs("TEACHER");
+    prismaMock.user.findUnique.mockResolvedValue(me as never);
+
+    await expect(deleteStudentsWithoutGroup()).rejects.toThrow("Solo un administrador");
+    expect(prismaMock.student.deleteMany).not.toHaveBeenCalled();
   });
 });

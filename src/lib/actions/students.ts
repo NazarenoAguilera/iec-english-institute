@@ -30,3 +30,33 @@ export async function deleteStudent(userId: string) {
   revalidatePath("/lobby/administracion/cuentas");
   revalidatePath("/lobby/alumnos");
 }
+
+/**
+ * Elimina definitivamente a un alumno de la lista del instituto, con sus
+ * inscripciones, asistencia y notas. Su cuenta (si tiene) no se toca: solo queda
+ * desvinculada.
+ */
+export async function deleteRosterStudent(studentId: string) {
+  await requireAdmin();
+
+  try {
+    await prisma.student.delete({ where: { id: studentId } });
+  } catch (err) {
+    throw toActionError(err, "deleteRosterStudent");
+  }
+
+  revalidatePath("/lobby", "layout");
+}
+
+/** Limpia de una vez a los alumnos que ya no están en ningún grupo. Devuelve cuántos eliminó. */
+export async function deleteStudentsWithoutGroup(): Promise<number> {
+  await requireAdmin();
+
+  try {
+    const { count } = await prisma.student.deleteMany({ where: { enrollments: { none: {} } } });
+    revalidatePath("/lobby", "layout");
+    return count;
+  } catch (err) {
+    throw toActionError(err, "deleteStudentsWithoutGroup");
+  }
+}
