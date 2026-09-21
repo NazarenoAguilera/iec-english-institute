@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-export type GroupTabId = "alumnos";
+export type GroupTabId = "alumnos" | "asistencia";
 
 const TABS: { id: GroupTabId; label: string; path: string; staffOnly?: boolean }[] = [
   { id: "alumnos", label: "Alumnos", path: "" },
+  { id: "asistencia", label: "Asistencia", path: "/asistencia", staffOnly: true },
 ];
 
 export function GroupTabs({

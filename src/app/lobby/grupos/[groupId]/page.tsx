@@ -10,6 +10,7 @@ import { GroupTabs } from "@/components/GroupTabs";
 import { GroupActions } from "@/components/GroupActions";
 import { RosterTable, type RosterRow } from "@/components/RosterTable";
 import { AddStudentPanel } from "@/components/AddStudentPanel";
+import { MyAttendance } from "@/components/MyAttendance";
 import { LEVEL_KIND_LABEL } from "@/components/GroupCard";
 import { Badge, Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -172,13 +173,14 @@ export default async function GroupPage({ params }: { params: Promise<{ groupId:
           )}
         </div>
       ) : (
-        <Card>
-          <p className="text-sm text-slate-600">
-            {ownEnrollment?.status === EnrollmentStatus.DROPPED
-              ? "Tu inscripción a este curso figura como baja."
-              : "Estás inscripto/a en este curso. Acá vas a ver tu asistencia y tus notas a medida que tu profesor/a las cargue."}
-          </p>
-        </Card>
+        <div className="flex flex-col gap-8">
+          {ownEnrollment?.status === EnrollmentStatus.DROPPED && (
+            <Card>
+              <p className="text-sm text-slate-600">Tu inscripción a este curso figura como baja.</p>
+            </Card>
+          )}
+          {ownEnrollment && <MyAttendance enrollmentId={ownEnrollment.id} />}
+        </div>
       )}
     </>
   );
