@@ -32,6 +32,14 @@ Construida con Next.js (App Router), Prisma + PostgreSQL (Supabase), Auth.js
 - **Avisos de pago:** recordatorio de la cuota (días 1 y 7, de marzo a diciembre) y
   del derecho de examen (día 1, de septiembre a diciembre), con textos editables.
   Son solo avisos, la plataforma no cobra.
+- **Exportar:** la asistencia y las notas de un grupo se descargan en Excel desde
+  sus pestañas, y la administración baja las de todos los grupos de un año (una hoja
+  por grupo) desde Administración > Exportar datos, como copia de respaldo.
+- **Datos de contacto:** la administración carga dirección, teléfono, email y
+  horario; se muestran en el pie de página y en la política de privacidad. Los
+  campos vacíos no se muestran.
+- **Ayuda:** dos guías dentro de la plataforma (`/lobby/ayuda`): una para alumnos y
+  otra para profesores y administración, esta última descargable en PDF.
 
 ## Desarrollo local
 
@@ -97,11 +105,26 @@ update "User" set "isAdmin" = true where email = 'correo-de-la-cuenta@ejemplo.co
 Desde ahí, la administración da o quita permisos en Administración → Cuentas y
 genera matrículas de profesor o de administrador en Administración → Matrículas.
 
+### Guías de ayuda
+
+El texto de las guías vive en `src/content/guides/` (`students.ts` y `staff.ts`) y
+lo usan tanto las páginas web como el PDF. Después de editar la guía del equipo hay
+que regenerar el PDF y subirlo:
+
+```bash
+npm run guide:pdf
+```
+
+Un test falla si el PDF de `public/guias/` quedó desactualizado respecto del texto.
+En los textos, `**así**` marca una negrita; no usar flechas ni símbolos que la
+fuente estándar del PDF no tenga (`assertPdfSafe` lo verifica).
+
 ## Estructura
 
 - `src/app/lobby` — la plataforma (contenido, grupos, calendario, administración).
 - `src/lib/actions` — server actions por dominio (contenido, grupos, asistencia,
   notas, eventos, matrículas, cuentas, avisos).
 - `src/lib/attendance`, `src/lib/jobs` — reglas de asistencia y tareas del cron.
+- `src/lib/export` — armado de los archivos de Excel; `src/content/guides` — texto de las guías.
 - `src/components` — componentes de UI.
 - `prisma/schema.prisma` — modelo de datos.

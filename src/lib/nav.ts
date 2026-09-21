@@ -21,6 +21,8 @@ export function buildNav(user: Actor): NavSection[] {
     );
   }
 
+  main.push({ href: "/lobby/ayuda", label: "Ayuda", icon: "help" });
+
   const sections: NavSection[] = [{ items: main }];
 
   if (isAdmin(user)) {
