@@ -1,9 +1,11 @@
 import { EnrollmentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isStudent, type Actor } from "@/lib/permissions";
+import { todayArgentina } from "@/lib/dates";
 
-export function currentYear() {
-  return new Date().getFullYear();
+/** Año lectivo en curso. Se calcula con la fecha de Argentina: el servidor corre en UTC y cambiaría de año 3 horas antes. */
+export function currentYear(now: Date = new Date()) {
+  return todayArgentina(now).getUTCFullYear();
 }
 
 /**

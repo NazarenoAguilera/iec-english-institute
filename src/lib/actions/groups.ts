@@ -5,6 +5,7 @@ import { z } from "zod";
 import { EnrollmentStatus, Role, type LevelKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
+import { currentYear } from "@/lib/access";
 import { requireAdmin, requireGroupManager, requireStaffActor } from "@/lib/authz";
 import { isAdmin } from "@/lib/permissions";
 import { enrollmentConflict } from "@/lib/enrollmentRules";
@@ -89,7 +90,7 @@ export async function createGroup(input: GroupInput) {
         startTime: data.startTime,
         room: data.room,
         teacherId,
-        year: new Date().getFullYear(),
+        year: currentYear(),
       },
     });
     refresh();

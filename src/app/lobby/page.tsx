@@ -8,6 +8,8 @@ import { canOpenLevel, currentYear, getAllowedLevelIds } from "@/lib/access";
 import { isAdmin, isStaff } from "@/lib/permissions";
 import { GroupCard } from "@/components/GroupCard";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
+import { SetupChecklist } from "@/components/SetupChecklist";
+import { buildSetupSteps, setupPending } from "@/lib/setup";
 import { Icon } from "@/components/Icon";
 import { Card, EmptyState, SectionTitle, StatCard, buttonClass } from "@/components/ui";
 
@@ -158,10 +160,40 @@ async function StudentHome({ user }: { user: CurrentUser }) {
   );
 }
 
+async function loadSetupSteps(year: number) {
+  const [academicYear, nonClassDays, groups, groupsWithoutTeacher, activeStudents, customTemplates] =
+    await Promise.all([
+      prisma.academicYear.findUnique({ where: { year }, select: { id: true } }),
+      prisma.calendarEvent.count({
+        where: {
+          type: { in: ["HOLIDAY", "NO_CLASSES"] },
+          date: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) },
+        },
+      }),
+      prisma.group.count({ where: { year } }),
+      prisma.group.count({ where: { year, teacherId: null } }),
+      prisma.student.count({
+        where: { enrollments: { some: { status: EnrollmentStatus.ACTIVE, group: { year } } } },
+      }),
+      prisma.messageTemplate.count(),
+    ]);
+
+  return buildSetupSteps({
+    year,
+    hasAcademicYear: academicYear !== null,
+    nonClassDays,
+    groups,
+    groupsWithoutTeacher,
+    activeStudents,
+    customTemplates,
+  });
+}
+
 async function StaffHome({ user }: { user: CurrentUser }) {
   const admin = isAdmin(user);
   const year = currentYear();
   const teacherFilter = user.role === "TEACHER" ? { teacherId: user.id } : {};
+  const setupSteps = admin ? await loadSetupSteps(year) : null;
 
   const [groups, groupCount, activeStudents, levels, classes, unlinkedAccounts, unassignedGroups] = await Promise.all([
     prisma.group.findMany({
@@ -219,6 +251,8 @@ async function StaffHome({ user }: { user: CurrentUser }) {
           </Link>
         </div>
       </Hero>
+
+      {setupSteps && setupPending(setupSteps) && <SetupChecklist year={year} steps={setupSteps} />}
 
       <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon="users" label={myGroups && !admin ? "Mis grupos" : "Grupos"} value={groupCount} tone="sky" />
