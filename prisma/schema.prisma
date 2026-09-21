@@ -75,6 +75,7 @@ model User {
   failedLoginAttempts Int       @default(0)
   lockedUntil         DateTime?
   isAdmin             Boolean   @default(false)
+  sessionVersion      Int       @default(0)
   firstName           String?
   lastName            String?
 

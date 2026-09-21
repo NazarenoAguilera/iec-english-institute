@@ -41,6 +41,12 @@ Construida con Next.js (App Router), Prisma + PostgreSQL (Supabase), Auth.js
 - **Perfil:** cada persona (alumno, profesor o administración) cambia su nombre,
   email y contraseña desde Mi perfil; el email y la contraseña piden la contraseña
   actual y comparten el límite de intentos del ingreso.
+- **Seguridad:** todas las respuestas llevan cabeceras de seguridad (política de
+  contenido, sin poder incrustar el sitio en otro, HSTS; ver `src/lib/securityHeaders.ts`).
+  Cambiar o restablecer la contraseña cierra las sesiones abiertas: cada cuenta tiene un
+  `sessionVersion` y la sesión se valida contra él (`src/auth.ts`, `src/lib/sessionVersion.ts`).
+  Si se agrega un origen externo para incrustar (otro sitio de videos, por ejemplo), hay que
+  sumarlo a `frame-src`, `img-src` o `media-src` en `securityHeaders.ts`.
 - **Historial de cambios:** las altas, cambios y bajas de notas y asistencia quedan
   registrados (quién, cuándo, qué valor había). Lo ve solo la administración.
 - **Tareas automáticas:** cada corrida del cron se guarda; Administración las muestra,

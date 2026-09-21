@@ -737,7 +737,7 @@ export const staffGuide: Guide = {
             },
             {
               q: "Quiero cambiar mi nombre, mi email o mi contraseña.",
-              a: "Tocá tu nombre, abajo a la izquierda, para abrir **Mi perfil**. Para cambiar el email o la contraseña te pide la contraseña actual.",
+              a: "Tocá tu nombre, abajo a la izquierda, para abrir **Mi perfil**. Para cambiar el email o la contraseña te pide la contraseña actual. Al cambiar la contraseña se cierran las sesiones abiertas en todos los dispositivos, incluida la que estás usando: hay que ingresar de nuevo. Lo mismo pasa si la restablecés con el enlace del email.",
             },
             {
               q: "¿Cómo sé quién cambió una nota o una falta?",

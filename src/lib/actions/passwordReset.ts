@@ -98,7 +98,7 @@ export async function resetPassword(token: string, password: string): Promise<Pa
     await prisma.$transaction([
       prisma.user.update({
         where: { id: resetToken.userId },
-        data: { passwordHash },
+        data: { passwordHash, sessionVersion: { increment: 1 } },
       }),
       prisma.passwordResetToken.deleteMany({ where: { userId: resetToken.userId } }),
     ]);

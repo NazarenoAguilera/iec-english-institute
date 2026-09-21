@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import { signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
 import { requireUser } from "@/lib/authz";
@@ -114,7 +115,7 @@ export async function changeEmail(input: { email: string; currentPassword: strin
   revalidatePath("/lobby", "layout");
 }
 
-/** Cambia la contraseña. Pide la actual y que la nueva sea distinta. */
+/** Cambia la contraseña y cierra todas las sesiones abiertas. Pide la actual y que la nueva sea distinta. */
 export async function changePassword(input: { currentPassword: string; newPassword: string }) {
   const account = await currentAccount();
 
@@ -131,10 +132,16 @@ export async function changePassword(input: { currentPassword: string; newPasswo
   try {
     // También se anulan los enlaces de recuperación que hubieran quedado pendientes.
     await prisma.$transaction([
-      prisma.user.update({ where: { id: account.id }, data: { passwordHash: await bcrypt.hash(newPassword, 10) } }),
+      prisma.user.update({
+        where: { id: account.id },
+        data: { passwordHash: await bcrypt.hash(newPassword, 10), sessionVersion: { increment: 1 } },
+      }),
       prisma.passwordResetToken.deleteMany({ where: { userId: account.id } }),
     ]);
   } catch (err) {
     throw toActionError(err, "changePassword");
   }
+
+  // Por seguridad se cierran todas las sesiones, también esta: hay que ingresar con la contraseña nueva.
+  await signOut({ redirectTo: "/login?reset=1" });
 }

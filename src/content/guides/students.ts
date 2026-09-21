@@ -260,7 +260,7 @@ export const studentsGuide: Guide = {
             },
             {
               title: "Guardá",
-              text: "Para cambiar el email o la contraseña te pedimos tu contraseña actual, así nadie más puede hacerlo desde tu sesión.",
+              text: "Para cambiar el email o la contraseña te pedimos tu contraseña actual, así nadie más puede hacerlo desde tu sesión. Al cambiar la contraseña se cierra tu sesión en todos los dispositivos y tenés que ingresar de nuevo con la nueva.",
             },
           ],
         },

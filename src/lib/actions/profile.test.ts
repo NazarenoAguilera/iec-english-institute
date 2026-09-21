@@ -5,10 +5,10 @@ import type { PrismaClient } from "@prisma/client";
 
 vi.mock("@/lib/prisma");
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/auth", () => ({ auth: vi.fn(), signOut: vi.fn() }));
 
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/auth";
+import { auth, signOut } from "@/auth";
 import { changeEmail, changePassword, updateProfile } from "@/lib/actions/profile";
 
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
@@ -101,8 +101,13 @@ describe("changeEmail", () => {
 });
 
 describe("changePassword", () => {
-  it("stores a new hash and drops pending reset links", async () => {
+  it("stores a new hash, closes every session and drops pending reset links", async () => {
     await changePassword({ currentPassword: PASSWORD, newPassword: "otra-clave-456" });
+
+    expect(prismaMock.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ sessionVersion: { increment: 1 } }) })
+    );
+    expect(signOut).toHaveBeenCalledWith({ redirectTo: "/login?reset=1" });
 
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
     const call = prismaMock.user.update.mock.calls.find(([args]) => (args.data as { passwordHash?: string }).passwordHash);
@@ -120,6 +125,7 @@ describe("changePassword", () => {
     await expect(changePassword({ currentPassword: "mala", newPassword: "otra-clave-456" })).rejects.toThrow("no es correcta");
     await expect(changePassword({ currentPassword: PASSWORD, newPassword: PASSWORD })).rejects.toThrow("distinta");
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it("explains what to do when the account has no password", async () => {
