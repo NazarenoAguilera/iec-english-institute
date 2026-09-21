@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "guide:pdf": "tsx scripts/build-guide-pdf.ts",
+    "measure:functions": "tsx scripts/measure-functions.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "postinstall": "prisma generate"

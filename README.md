@@ -133,6 +133,22 @@ Un test falla si el PDF de `public/guias/` quedó desactualizado respecto del te
 En los textos, `**así**` marca una negrita; no usar flechas ni símbolos que la
 fuente estándar del PDF no tenga (`assertPdfSafe` lo verifica).
 
+### Peso de los despliegues
+
+Vercel guarda una copia de las funciones por cada despliegue y el plan gratuito limita ese
+espacio (Function Storage) en una ventana de 30 días: borrar despliegues viejos no lo baja.
+Para que cada uno pese poco, `next.config.ts` deja afuera los archivos de Prisma que la app
+nunca carga (`src/lib/traceExcludes.ts`). Para ver el efecto después de compilar:
+
+```bash
+npm run build && npm run measure:functions
+```
+
+Al compilar en Windows, Next no aplica esas exclusiones (compara rutas con barras
+invertidas); en Vercel sí, y el script muestra el resultado esperado. Si se actualiza
+Prisma, revisar la lista y probar la app compilada. Conviene juntar los cambios en pocos
+despliegues.
+
 ## Estructura
 
 - `src/app/lobby` — la plataforma (contenido, grupos, calendario, administración).
