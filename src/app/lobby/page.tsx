@@ -7,6 +7,7 @@ import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { canOpenLevel, currentYear, getAllowedLevelIds } from "@/lib/access";
 import { isAdmin, isStaff } from "@/lib/permissions";
 import { GroupCard } from "@/components/GroupCard";
+import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { Icon } from "@/components/Icon";
 import { Card, EmptyState, SectionTitle, StatCard, buttonClass } from "@/components/ui";
 
@@ -113,6 +114,8 @@ async function StudentHome({ user }: { user: CurrentUser }) {
           </div>
         )}
       </Hero>
+
+      <UpcomingEvents user={user} />
 
       <section className="mb-10">
         <SectionTitle
@@ -252,6 +255,8 @@ async function StaffHome({ user }: { user: CurrentUser }) {
           </div>
         </Card>
       )}
+
+      <UpcomingEvents user={user} />
 
       <section>
         <SectionTitle

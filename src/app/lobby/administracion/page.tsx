@@ -11,6 +11,12 @@ export const metadata: Metadata = { title: "Administración · IEC English Insti
 
 const SECTIONS: { href: string; title: string; description: string; icon: IconName }[] = [
   {
+    href: "/lobby/administracion/calendario",
+    title: "Calendario lectivo",
+    description: "Inicio y fin de clases, feriados y receso invernal.",
+    icon: "clock",
+  },
+  {
     href: "/lobby/administracion/matriculas",
     title: "Matrículas del equipo",
     description: "Generá los códigos con los que se registran nuevos profesores y administradores.",

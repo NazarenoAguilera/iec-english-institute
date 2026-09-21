@@ -36,6 +36,22 @@ enum AttachmentType {
 enum NotificationType {
   NEW_CONTENT
   NEW_COMMENT
+  EVENT
+  EVENT_REMINDER
+}
+
+enum EventType {
+  EXAM
+  PRE_EXAM
+  PRACTICAL
+  LISTENING
+  PARCIAL
+  FINAL
+  CONFERENCE
+  READING
+  HOLIDAY
+  NO_CLASSES
+  OTHER
 }
 
 model User {
@@ -53,6 +69,7 @@ model User {
   lastName            String?
 
   student             Student?
+  eventsCreated       CalendarEvent[]      @relation("EventCreatedBy")
   groupsTeaching      Group[]              @relation("GroupTeacher")
   classesCreated      Class[]              @relation("ClassCreatedBy")
   attachments         Attachment[]
@@ -102,6 +119,7 @@ model Level {
   kind        LevelKind @default(REGULAR)
   courses     Course[]
   groups      Group[]
+  events      CalendarEvent[]
 }
 
 model Group {
@@ -118,6 +136,7 @@ model Group {
   createdAt DateTime @default(now())
 
   enrollments Enrollment[]
+  events      CalendarEvent[]
 
   @@unique([name, year])
   @@index([levelId])
@@ -147,6 +166,35 @@ model Enrollment {
 
   @@unique([groupId, studentId])
   @@index([studentId])
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  year      Int      @unique
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+}
+
+model CalendarEvent {
+  id             String    @id @default(cuid())
+  title          String
+  type           EventType
+  date           DateTime  @db.Date
+  endDate        DateTime? @db.Date
+  description    String?
+  groupId        String?
+  group          Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  levelId        String?
+  level          Level?    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  matchWeekday   Boolean   @default(false)
+  createdById    String?
+  createdBy      User?     @relation("EventCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  reminderSentAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([date])
+  @@index([groupId])
+  @@index([levelId])
 }
 
 model Course {

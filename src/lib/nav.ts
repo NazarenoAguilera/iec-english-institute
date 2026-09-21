@@ -11,6 +11,7 @@ export function buildNav(user: Actor): NavSection[] {
     { href: "/lobby", label: "Inicio", icon: "home", exact: true },
     { href: "/lobby/contenido", label: "Contenido", icon: "book" },
     { href: "/lobby/grupos", label: staff ? "Grupos" : "Mis cursos", icon: "users" },
+    { href: "/lobby/calendario", label: "Calendario", icon: "calendar" },
   ];
 
   if (staff) {
@@ -27,6 +28,7 @@ export function buildNav(user: Actor): NavSection[] {
       title: "Administración",
       items: [
         { href: "/lobby/administracion", label: "Panel", icon: "shield", exact: true },
+        { href: "/lobby/administracion/calendario", label: "Calendario lectivo", icon: "clock" },
         { href: "/lobby/administracion/matriculas", label: "Matrículas", icon: "key" },
         { href: "/lobby/administracion/cuentas", label: "Cuentas", icon: "users" },
       ],

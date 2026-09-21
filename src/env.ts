@@ -9,6 +9,7 @@ const envSchema = z.object({
   SUPABASE_STORAGE_BUCKET: z.string().min(1).default("class-materials"),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(1).default("IEC English Institute <onboarding@resend.dev>"),
+  CRON_SECRET: z.string().min(16, "CRON_SECRET debe tener al menos 16 caracteres").optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
