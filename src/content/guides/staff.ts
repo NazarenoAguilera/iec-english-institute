@@ -25,7 +25,7 @@ export const staffGuide: Guide = {
             ],
             [
               "**Administrador/a**",
-              "Todo lo anterior sobre **todos** los grupos, y además: asignar profesor a cada grupo, eliminar grupos, quitar alumnos de un grupo, cargar fechas para todo el instituto o por nivel, y usar la sección Administración (calendario lectivo, avisos de pago, matrículas, cuentas, exportar datos, datos de contacto).",
+              "Todo lo anterior sobre **todos** los grupos, y además: asignar profesor a cada grupo, eliminar grupos, quitar alumnos de un grupo, cargar fechas para todo el instituto o por nivel, y usar la sección Administración (calendario lectivo, avisos de pago, matrículas, cuentas, exportar datos, datos de contacto, tareas automáticas e historial de cambios).",
             ],
           ],
         },
@@ -99,8 +99,9 @@ export const staffGuide: Guide = {
             ["**Calendario**", "Exámenes, trabajos prácticos y demás fechas, con su alta y edición."],
             ["**Alumnos**", "Todos los alumnos con sus grupos y cuentas, y las cuentas que todavía no están vinculadas."],
             ["**Progreso**", "Cuántas clases del contenido completó cada alumno."],
-            ["**Administración**", "Solo administración: calendario lectivo, avisos de pago, matrículas y cuentas. Desde el **Panel** también se accede a Exportar datos y Datos de contacto."],
+            ["**Administración**", "Solo administración: calendario lectivo, avisos de pago, matrículas y cuentas. Desde el **Panel** también se accede a Exportar datos, Datos de contacto, Tareas automáticas e Historial de cambios."],
             ["**Ayuda**", "Esta guía y la guía del alumno."],
+            ["**Mi perfil**", "Tocando tu nombre, abajo a la izquierda: cambiar tu nombre, tu email y tu contraseña."],
             ["**Buscador** y **campanita**", "Arriba: el buscador de contenido y tus avisos."],
           ],
         },
@@ -287,6 +288,12 @@ export const staffGuide: Guide = {
           title: "Buena práctica",
           text: "Cargá la asistencia el mismo día de la clase o al terminar la semana. Así los avisos a los alumnos llegan a tiempo y no se acumulan recordatorios.",
         },
+        {
+          type: "callout",
+          tone: "info",
+          title: "Los cambios quedan registrados",
+          text: "Cada falta que cargás, cambiás o quitás queda anotada con tu nombre y la fecha y hora. Lo puede ver la administración en el historial de cambios. Guardar de nuevo lo mismo no deja registro.",
+        },
       ],
     },
     {
@@ -347,6 +354,12 @@ export const staffGuide: Guide = {
             { chip: "5", tone: "red", text: "Menor a 7." },
             { chip: "7", tone: "orange", text: "Recuperatorio." },
           ],
+        },
+        {
+          type: "callout",
+          tone: "info",
+          title: "Los cambios quedan registrados",
+          text: "Cada nota que cargás, modificás o borrás queda anotada con tu nombre, la fecha y hora, y el valor anterior y el nuevo. Lo puede ver la administración en el historial de cambios.",
         },
       ],
     },
@@ -495,6 +508,12 @@ export const staffGuide: Guide = {
         },
         {
           type: "callout",
+          tone: "tip",
+          title: "Descargá una copia una vez por mes",
+          text: "La plataforma no hace copias de respaldo automáticas de las notas y la asistencia. Bajar los archivos de **Administración > Exportar datos** una vez por mes te asegura tener siempre un respaldo reciente.",
+        },
+        {
+          type: "callout",
           tone: "warning",
           title: "Cuidá estos archivos",
           text: "Contienen nombres de alumnos. Guardalos en un lugar de acceso restringido y no los compartas por canales abiertos.",
@@ -594,6 +613,40 @@ export const staffGuide: Guide = {
             "Siempre pide confirmación y **no se puede deshacer**. Antes, conviene exportar una copia.",
           ],
         },
+        { type: "heading", text: "Tareas automáticas" },
+        {
+          type: "p",
+          text: "Una vez por día, alrededor del mediodía, la plataforma envía sola los avisos de fechas de evaluación, de cuota y de derecho de examen, y los recordatorios de asistencia a los profesores. En **Administración > Tareas automáticas** se ve cuándo corrió por última vez y cómo le fue a cada trabajo.",
+        },
+        {
+          type: "table",
+          head: ["Estado", "Qué significa"],
+          widths: [26, 74],
+          rows: [
+            ["**Funcionando**", "La última corrida fue hace menos de un día y medio y salió todo bien."],
+            ["**Con errores**", "Algún trabajo falló. Algunos avisos pueden no haberse enviado."],
+            ["**Sin ejecutarse**", "Pasaron más de 36 horas sin corridas: los avisos pueden no estar saliendo."],
+            ["**Sin datos todavía**", "Todavía no hay ninguna corrida registrada."],
+          ],
+        },
+        {
+          type: "p",
+          text: "Cuando una corrida falla, los administradores reciben una notificación en la campanita. En **Inicio**, dentro de **Pendientes**, también aparece un aviso si la última corrida tuvo errores o si hace más de un día y medio que no corre. En cualquiera de los dos casos, avisá a soporte técnico.",
+        },
+        { type: "heading", text: "Historial de cambios" },
+        {
+          type: "p",
+          text: "En **Administración > Historial de cambios** se ve quién cargó o modificó notas y asistencia, y cuándo: fecha y hora, quién lo hizo, el grupo, el alumno y el detalle del cambio (por ejemplo, **Módulo 1 · Escrita: cambió de 7 a 8,5**).",
+        },
+        {
+          type: "list",
+          items: [
+            "Se puede filtrar por grupo, por tipo (notas o asistencia) o buscando un nombre o un texto.",
+            "Solo lo ve la administración. Los profesores saben que sus cambios quedan registrados.",
+            "Guardar de nuevo los mismos datos no genera registros: solo se anotan los cambios reales.",
+            "Si se elimina a un alumno de la lista del instituto, también se borra su historial.",
+          ],
+        },
         { type: "heading", text: "Datos de contacto" },
         {
           type: "p",
@@ -631,7 +684,8 @@ export const staffGuide: Guide = {
             ["**Cada semana**", "Tomar asistencia de los grupos y guardar.", "Profesores"],
             ["**Cuando se fija una evaluación**", "Cargarla en el calendario, para que los alumnos reciban el aviso.", "Profesores"],
             ["**Al corregir**", "Cargar las notas y guardar.", "Profesores"],
-            ["**Cada mes**", "Revisar que los avisos de pago estén bien redactados.", "Administración"],
+            ["**Cada semana**", "Mirar Pendientes en Inicio: cuentas sin vincular, grupos sin profesor y avisos de la tarea automática.", "Administración"],
+            ["**Cada mes**", "Descargar una copia de asistencia y notas (Exportar datos) y revisar que los avisos de pago estén bien redactados.", "Administración"],
             ["**Al cerrar el año**", "Exportar asistencia y notas de todos los grupos.", "Administración"],
           ],
         },
@@ -680,6 +734,14 @@ export const staffGuide: Guide = {
             {
               q: "Olvidé mi contraseña.",
               a: "En la pantalla de ingreso, **¿Olvidaste tu contraseña?** te envía un enlace por email.",
+            },
+            {
+              q: "Quiero cambiar mi nombre, mi email o mi contraseña.",
+              a: "Tocá tu nombre, abajo a la izquierda, para abrir **Mi perfil**. Para cambiar el email o la contraseña te pide la contraseña actual.",
+            },
+            {
+              q: "¿Cómo sé quién cambió una nota o una falta?",
+              a: "En **Administración > Historial de cambios** (solo administración). Ahí figura quién lo hizo, cuándo y qué valor tenía antes.",
             },
           ],
         },

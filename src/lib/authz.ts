@@ -65,7 +65,7 @@ export async function requireGroupManager(groupId: string) {
       where: { id: session.user.id },
       select: { id: true, name: true, role: true, isAdmin: true },
     }),
-    prisma.group.findUnique({ where: { id: groupId }, select: { id: true, teacherId: true } }),
+    prisma.group.findUnique({ where: { id: groupId }, select: { id: true, name: true, teacherId: true } }),
   ]);
 
   if (!current || !group) {

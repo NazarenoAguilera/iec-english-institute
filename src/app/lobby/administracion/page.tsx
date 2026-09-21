@@ -23,6 +23,12 @@ const SECTIONS: { href: string; title: string; description: string; icon: IconNa
     icon: "card",
   },
   {
+    href: "/lobby/administracion/historial",
+    title: "Historial de cambios",
+    description: "Quién cargó o modificó notas y asistencia, y cuándo.",
+    icon: "clipboard",
+  },
+  {
     href: "/lobby/administracion/tareas",
     title: "Tareas automáticas",
     description: "Si los avisos diarios (fechas, cuota, asistencia) se están enviando bien.",

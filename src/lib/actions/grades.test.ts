@@ -21,8 +21,13 @@ function loginAs(role: "TEACHER" | "STUDENT" | "ADMIN", id = "t1") {
 describe("saveGrades", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", teacherId: "t1" } as never);
-    prismaMock.enrollment.findMany.mockResolvedValue([{ id: "e1" }, { id: "e2" }] as never);
+    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", name: "1st Year A", teacherId: "t1" } as never);
+    prismaMock.enrollment.findMany.mockResolvedValue([
+      { id: "e1", student: { id: "s1", firstName: "Ana", lastName: "Acosta" } },
+      { id: "e2", student: { id: "s2", firstName: "Bruno", lastName: "Zapata" } },
+    ] as never);
+    prismaMock.grade.findMany.mockResolvedValue([] as never);
+    prismaMock.auditLog.createMany.mockReturnValue({} as never);
     prismaMock.$transaction.mockResolvedValue([] as never);
     prismaMock.grade.upsert.mockReturnValue({} as never);
     prismaMock.grade.deleteMany.mockReturnValue({} as never);
@@ -118,5 +123,49 @@ describe("saveGrades", () => {
 
     expect(await saveGrades("g1", [])).toEqual({ saved: 0 });
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("saveGrades history", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    loginAs("TEACHER");
+    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", name: "1st Year A", teacherId: "t1" } as never);
+    prismaMock.enrollment.findMany.mockResolvedValue([
+      { id: "e1", student: { id: "s1", firstName: "Ana", lastName: "Acosta" } },
+    ] as never);
+    prismaMock.$transaction.mockResolvedValue([] as never);
+    prismaMock.grade.upsert.mockReturnValue({} as never);
+    prismaMock.grade.deleteMany.mockReturnValue({} as never);
+    prismaMock.auditLog.createMany.mockReturnValue({} as never);
+  });
+
+  it("records who changed which grade, from what to what", async () => {
+    prismaMock.grade.findMany.mockResolvedValue([{ enrollmentId: "e1", key: "M1:E", value: 70, retaken: false }] as never);
+
+    await saveGrades("g1", [{ enrollmentId: "e1", key: "M1:E", value: "8,5", retaken: false }]);
+
+    expect(prismaMock.auditLog.createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          kind: "GRADE",
+          studentId: "s1",
+          studentName: "Acosta, Ana",
+          summary: "Módulo 1 · Escrita: cambió de 7 a 8,5",
+          actorId: "t1",
+          actorName: "Test",
+          groupId: "g1",
+          groupName: "1st Year A",
+        },
+      ],
+    });
+  });
+
+  it("writes nothing to the history when the grade did not really change", async () => {
+    prismaMock.grade.findMany.mockResolvedValue([{ enrollmentId: "e1", key: "M1:E", value: 85, retaken: false }] as never);
+
+    await saveGrades("g1", [{ enrollmentId: "e1", key: "M1:E", value: "8.5", retaken: false }]);
+
+    expect(prismaMock.auditLog.createMany).not.toHaveBeenCalled();
   });
 });

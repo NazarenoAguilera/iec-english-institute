@@ -5,7 +5,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
 import { requireGroupManager } from "@/lib/authz";
-import { monthKey, parseDateInput, todayArgentina } from "@/lib/dates";
+import { dateKey, monthKey, parseDateInput, todayArgentina } from "@/lib/dates";
+import { attendanceAuditEntries } from "@/lib/audit";
+import { listName } from "@/lib/names";
 import { evaluateGroupAlerts } from "@/lib/attendance/evaluate";
 
 const MAX_DAYS_PER_SAVE = 31;
@@ -29,15 +31,21 @@ export type AttendanceInput = z.input<typeof attendanceSchema>;
  * fechas y despues revisa si algun alumno tiene que recibir un aviso.
  */
 export async function saveAttendance(groupId: string, input: AttendanceInput) {
-  const { user } = await requireGroupManager(groupId);
+  const { user, group } = await requireGroupManager(groupId);
 
   const parsed = attendanceSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0].message);
   const { month, days } = parsed.data;
 
   const today = todayArgentina();
-  const enrollments = await prisma.enrollment.findMany({ where: { groupId }, select: { id: true } });
+  const enrollments = await prisma.enrollment.findMany({
+    where: { groupId },
+    select: { id: true, student: { select: { id: true, firstName: true, lastName: true } } },
+  });
   const validEnrollments = new Set(enrollments.map((e) => e.id));
+  const students = new Map(
+    enrollments.map((e) => [e.id, { studentId: e.student.id, name: listName(e.student.firstName, e.student.lastName) }])
+  );
 
   const seen = new Set<string>();
   const normalized = days.map((day) => {
@@ -64,8 +72,16 @@ export async function saveAttendance(groupId: string, input: AttendanceInput) {
         const dates = normalized.map((d) => d.date);
         const existing = await tx.attendanceSession.findMany({
           where: { groupId, date: { in: dates } },
-          select: { id: true, date: true },
+          select: { id: true, date: true, held: true },
         });
+        // Lo que había antes, para dejar en el historial solo lo que realmente cambió.
+        const previousAbsences =
+          existing.length > 0
+            ? await tx.absence.findMany({
+                where: { sessionId: { in: existing.map((s) => s.id) } },
+                select: { enrollmentId: true, justified: true, session: { select: { date: true } } },
+              })
+            : [];
         const existingKeys = new Set(existing.map((s) => s.date.getTime()));
 
         const missing = normalized.filter((d) => !existingKeys.has(d.date.getTime()));
@@ -103,6 +119,24 @@ export async function saveAttendance(groupId: string, input: AttendanceInput) {
           }))
         );
         if (rows.length > 0) await tx.absence.createMany({ data: rows });
+
+        const entries = attendanceAuditEntries({
+          days: normalized,
+          students,
+          beforeSessions: new Map(existing.map((s) => [dateKey(s.date), { held: s.held }])),
+          beforeAbsences: new Map(previousAbsences.map((a) => [`${a.enrollmentId}|${dateKey(a.session.date)}`, a.justified])),
+        });
+        if (entries.length > 0) {
+          await tx.auditLog.createMany({
+            data: entries.map((entry) => ({
+              ...entry,
+              actorId: user.id,
+              actorName: user.name,
+              groupId: group.id,
+              groupName: group.name,
+            })),
+          });
+        }
       },
       { timeout: 20_000 }
     );

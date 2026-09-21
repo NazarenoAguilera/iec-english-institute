@@ -36,8 +36,12 @@ const input = {
 describe("saveAttendance", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", teacherId: "t1" } as never);
-    prismaMock.enrollment.findMany.mockResolvedValue([{ id: "e1" }, { id: "e2" }] as never);
+    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", name: "1st Year A", teacherId: "t1" } as never);
+    prismaMock.enrollment.findMany.mockResolvedValue([
+      { id: "e1", student: { id: "s1", firstName: "Ana", lastName: "Acosta" } },
+      { id: "e2", student: { id: "s2", firstName: "Bruno", lastName: "Zapata" } },
+    ] as never);
+    prismaMock.absence.findMany.mockResolvedValue([] as never);
     prismaMock.$transaction.mockImplementation((cb) =>
       (cb as (tx: typeof prismaMock) => unknown)(prismaMock) as never
     );
@@ -149,5 +153,61 @@ describe("saveAttendance", () => {
 
     expect(result).toEqual({ saved: 2, alerts: 0 });
     spy.mockRestore();
+  });
+});
+
+describe("saveAttendance history", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Los valores "una vez" de otros tests pueden haber quedado sin consumir.
+    prismaMock.attendanceSession.findMany.mockReset();
+    loginAs("TEACHER");
+    prismaMock.group.findUnique.mockResolvedValue({ id: "g1", name: "1st Year A", teacherId: "t1" } as never);
+    prismaMock.enrollment.findMany.mockResolvedValue([
+      { id: "e1", student: { id: "s1", firstName: "Ana", lastName: "Acosta" } },
+    ] as never);
+    prismaMock.$transaction.mockImplementation((cb) => (cb as (tx: typeof prismaMock) => unknown)(prismaMock) as never);
+    prismaMock.attendanceSession.createMany.mockResolvedValue({ count: 1 });
+    evaluateMock.mockResolvedValue(0);
+  });
+
+  it("records the new class and the absence loaded, with who did it", async () => {
+    prismaMock.attendanceSession.findMany
+      .mockResolvedValueOnce([] as never)
+      .mockResolvedValueOnce([{ id: "ses1", date: D1 }] as never);
+    prismaMock.absence.findMany.mockResolvedValue([] as never);
+
+    await saveAttendance("g1", { month: "2025-03", days: [input.days[0]] });
+
+    expect(prismaMock.auditLog.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          kind: "ATTENDANCE",
+          studentId: null,
+          summary: "Registró la asistencia de la clase del 03/03",
+          actorId: "t1",
+          groupId: "g1",
+          groupName: "1st Year A",
+        }),
+        expect.objectContaining({
+          studentId: "s1",
+          studentName: "Acosta, Ana",
+          summary: "Falta del 03/03: cargó una falta injustificada",
+        }),
+      ],
+    });
+  });
+
+  it("writes nothing when the same attendance is saved again", async () => {
+    prismaMock.attendanceSession.findMany
+      .mockResolvedValueOnce([{ id: "ses1", date: D1, held: true }] as never)
+      .mockResolvedValueOnce([{ id: "ses1", date: D1 }] as never);
+    prismaMock.absence.findMany.mockResolvedValue([
+      { enrollmentId: "e1", justified: false, session: { date: D1 } },
+    ] as never);
+
+    await saveAttendance("g1", { month: "2025-03", days: [input.days[0]] });
+
+    expect(prismaMock.auditLog.createMany).not.toHaveBeenCalled();
   });
 });

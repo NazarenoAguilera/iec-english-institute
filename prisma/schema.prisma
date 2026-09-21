@@ -88,6 +88,7 @@ model User {
   completions         ClassCompletion[]
   passwordResetTokens PasswordResetToken[]
   notifications       Notification[]
+  auditLogs           AuditLog[]           @relation("AuditActor")
 }
 
 model PasswordResetToken {
@@ -150,6 +151,7 @@ model Group {
   enrollments        Enrollment[]
   events             CalendarEvent[]
   attendanceSessions AttendanceSession[]
+  auditLogs          AuditLog[]
 
   @@unique([name, year])
   @@index([levelId])
@@ -165,6 +167,7 @@ model Student {
   createdAt DateTime @default(now())
 
   enrollments Enrollment[]
+  auditLogs   AuditLog[]
 }
 
 model Enrollment {
@@ -361,4 +364,31 @@ model JobRun {
   results    Json
 
   @@index([startedAt])
+}
+
+enum AuditKind {
+  GRADE
+  ATTENDANCE
+}
+
+/// Historial de quién cargó o cambió notas y asistencia. Los nombres se guardan
+/// tal como eran en ese momento; si se elimina al alumno, se borra su historial.
+model AuditLog {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  kind        AuditKind
+  actorId     String?
+  actor       User?     @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName   String
+  groupId     String?
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  groupName   String
+  studentId   String?
+  student     Student?  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentName String?
+  summary     String
+
+  @@index([createdAt])
+  @@index([groupId])
+  @@index([studentId])
 }

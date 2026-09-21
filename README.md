@@ -38,6 +38,14 @@ Construida con Next.js (App Router), Prisma + PostgreSQL (Supabase), Auth.js
 - **Datos de contacto:** la administración carga dirección, teléfono, email y
   horario; se muestran en el pie de página y en la política de privacidad. Los
   campos vacíos no se muestran.
+- **Perfil:** cada persona (alumno, profesor o administración) cambia su nombre,
+  email y contraseña desde Mi perfil; el email y la contraseña piden la contraseña
+  actual y comparten el límite de intentos del ingreso.
+- **Historial de cambios:** las altas, cambios y bajas de notas y asistencia quedan
+  registrados (quién, cuándo, qué valor había). Lo ve solo la administración.
+- **Tareas automáticas:** cada corrida del cron se guarda; Administración las muestra,
+  Inicio marca si falló o no corre hace más de 36 horas, y los administradores reciben
+  una notificación en la campanita si un trabajo falla (sin email).
 - **Ayuda:** dos guías dentro de la plataforma (`/lobby/ayuda`): una para alumnos y
   otra para profesores y administración, esta última descargable en PDF.
 

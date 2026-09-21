@@ -95,3 +95,14 @@ export function isPassing(tenths: number): boolean {
 export function periodForMonth(monthIndex: number): Period | null {
   return PERIODS.find((period) => period.monthIndex === monthIndex) ?? null;
 }
+
+/** "M1:E" => "Módulo 1 · Escrita", "CONF1" => "Conferencia 1". */
+export function gradeLabel(key: string): string {
+  const special = SPECIALS.find((s) => s.key === key);
+  if (special) return special.label;
+
+  const [periodId, kind] = key.split(":");
+  const period = PERIODS.find((p) => p.id === periodId);
+  if (!period) return key;
+  return `${period.label} · ${KIND_LABEL[kind as GradeKind] ?? kind}`;
+}

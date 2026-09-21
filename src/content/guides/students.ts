@@ -56,7 +56,7 @@ export const studentsGuide: Guide = {
             ["**Calendario**", "Exámenes, trabajos prácticos, feriados y otras fechas importantes."],
             ["**Buscador** (arriba)", "Para encontrar una clase o un material escribiendo una palabra."],
             ["**La campanita** (arriba a la derecha)", "Tus avisos: fechas de examen, faltas y recordatorios de pago."],
-            ["**Tu nombre** (abajo a la izquierda)", "Ahí está el botón **Cerrar sesión**."],
+            ["**Tu nombre** (abajo a la izquierda)", "Al tocarlo abrís **Mi perfil**. Justo debajo está el botón **Cerrar sesión**."],
           ],
         },
       ],
@@ -245,6 +245,40 @@ export const studentsGuide: Guide = {
       ],
     },
     {
+      id: "perfil",
+      title: "Tu perfil y tu contraseña",
+      icon: "user",
+      intro: "En **Mi perfil** podés mantener tus datos al día y cambiar tu contraseña cuando quieras.",
+      blocks: [
+        {
+          type: "steps",
+          items: [
+            { title: "Tocá tu nombre", text: "Está abajo a la izquierda, en el menú." },
+            {
+              title: "Elegí qué querés cambiar",
+              text: "Tu **nombre y apellido**, tu **email** de acceso o tu **contraseña**.",
+            },
+            {
+              title: "Guardá",
+              text: "Para cambiar el email o la contraseña te pedimos tu contraseña actual, así nadie más puede hacerlo desde tu sesión.",
+            },
+          ],
+        },
+        {
+          type: "callout",
+          tone: "info",
+          title: "El nombre de tu cuenta y el de las listas del instituto",
+          text: "Podés corregir el nombre de tu cuenta, pero el nombre con el que figurás en las listas del instituto lo maneja el instituto. En **Mi perfil** vas a ver cómo figurás. Si tiene un error, avisale a tu profesor/a o a la administración.",
+        },
+        {
+          type: "callout",
+          tone: "tip",
+          title: "Una buena contraseña",
+          text: "Usá al menos 8 caracteres y una que no uses en otros sitios. Si la cambiás, acordate de usar la nueva la próxima vez que ingreses.",
+        },
+      ],
+    },
+    {
       id: "faq",
       title: "Preguntas frecuentes",
       icon: "help",
@@ -266,11 +300,11 @@ export const studentsGuide: Guide = {
             },
             {
               q: "Escribí mal mi nombre al registrarme.",
-              a: "Avisale al instituto y lo corrigen. Tu profesor/a o la administración pueden editarlo.",
+              a: "Corregilo vos en **Mi perfil** (tocá tu nombre, abajo a la izquierda). Si el error está en las listas del instituto, por ejemplo en tu curso, avisale a tu profesor/a o a la administración.",
             },
             {
               q: "Me olvidé la contraseña.",
-              a: "En la pantalla de ingreso tocá **¿Olvidaste tu contraseña?** y seguí los pasos que te llegan por email.",
+              a: "En la pantalla de ingreso tocá **¿Olvidaste tu contraseña?** y seguí los pasos que te llegan por email. Si todavía la recordás y solo querés cambiarla, hacelo en **Mi perfil**.",
             },
             {
               q: "¿Puedo pagar la cuota desde acá?",

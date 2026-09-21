@@ -63,6 +63,10 @@ export default async function PrivacyPage() {
               Tu asistencia (los dias que faltaste a clase) y tus notas. Las carga tu profesor y las ven
               unicamente vos, tu profesor y la administracion del instituto: ningun otro alumno puede verlas.
             </li>
+            <li>
+              Un historial de quien cargo o modifico notas y asistencia, y cuando. Lo ve unicamente la
+              administracion del instituto y se elimina si se elimina al alumno de las listas.
+            </li>
           </ul>
         </Section>
 
