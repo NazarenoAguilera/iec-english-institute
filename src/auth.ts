@@ -2,9 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_MINUTES = 15;
+import { afterFailedAttempt, isLocked } from "@/lib/loginLockout";
 
 class AccountLockedError extends CredentialsSignin {
   code = "account_locked";
@@ -34,25 +32,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const now = new Date();
-        if (user.lockedUntil && user.lockedUntil > now) {
+        if (isLocked(user, now)) {
           throw new AccountLockedError();
         }
 
         const passwordMatches = await bcrypt.compare(password, user.passwordHash);
         if (!passwordMatches) {
-          const lockExpired = user.lockedUntil !== null && user.lockedUntil <= now;
-          const attempts = lockExpired ? 1 : user.failedLoginAttempts + 1;
-          const shouldLock = attempts >= MAX_FAILED_ATTEMPTS;
+          const { locked: shouldLock, ...lockState } = afterFailedAttempt(user, now);
 
-          await prisma.user.update({
-            where: { id: user.id },
-            data: {
-              failedLoginAttempts: shouldLock ? 0 : attempts,
-              lockedUntil: shouldLock
-                ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000)
-                : null,
-            },
-          });
+          await prisma.user.update({ where: { id: user.id }, data: lockState });
 
           if (shouldLock) {
             throw new AccountLockedError();

@@ -82,13 +82,22 @@ function SidebarContent({
       </nav>
 
       <div className="border-t border-slate-100 p-3">
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+        <Link
+          href="/lobby/perfil"
+          onClick={onNavigate}
+          aria-current={isActive(pathname, "/lobby/perfil") ? "page" : undefined}
+          title="Mi perfil"
+          className={`flex items-center gap-3 rounded-xl px-2 py-2 transition ${
+            isActive(pathname, "/lobby/perfil") ? "bg-sky-50" : "hover:bg-slate-50"
+          }`}
+        >
           <Avatar name={user.name} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-slate-800">{user.name}</p>
             <p className="truncate text-xs text-slate-500">{user.roleLabel}</p>
           </div>
-        </div>
+          <Icon name="chevronRight" className="h-4 w-4 text-slate-300" />
+        </Link>
         <form action={logout}>
           <button className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
             <Icon name="logout" className="h-[18px] w-[18px]" />
