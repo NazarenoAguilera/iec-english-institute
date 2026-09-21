@@ -1,48 +1,53 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
-import { auth } from "@/auth";
+import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
+import { requireAdmin } from "@/lib/authz";
 
-async function requireTeacher() {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "TEACHER") {
-    throw new Error("Solo un profesor puede realizar esta accion");
-  }
-  return session.user;
-}
+const PATH = "/lobby/administracion/matriculas";
 
-async function nextMatriculaCode(): Promise<string> {
+type MatriculaRole = typeof Role.TEACHER | typeof Role.ADMIN;
+
+const PREFIX: Record<MatriculaRole, string> = {
+  TEACHER: "PROF-",
+  ADMIN: "ADM-",
+};
+
+async function nextMatriculaCode(role: MatriculaRole): Promise<string> {
+  const prefix = PREFIX[role];
   const codes = await prisma.validMatricula.findMany({
-    where: { code: { startsWith: "PROF-" } },
+    where: { code: { startsWith: prefix } },
     select: { code: true },
   });
 
   const numbers = codes
-    .map((m) => parseInt(m.code.replace("PROF-", ""), 10))
+    .map((m) => parseInt(m.code.replace(prefix, ""), 10))
     .filter((n) => !Number.isNaN(n));
 
   const next = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
-  return `PROF-${String(next).padStart(4, "0")}`;
+  return `${prefix}${String(next).padStart(4, "0")}`;
 }
 
-export async function createMatricula(): Promise<string> {
-  await requireTeacher();
+export async function createMatricula(role: MatriculaRole = Role.TEACHER): Promise<string> {
+  await requireAdmin();
+  if (role !== Role.TEACHER && role !== Role.ADMIN) {
+    throw new Error("Tipo de matricula invalido");
+  }
 
-  let code = await nextMatriculaCode();
+  let code = await nextMatriculaCode(role);
 
   try {
     for (let attempt = 0; ; attempt++) {
       try {
-        await prisma.validMatricula.create({ data: { code } });
+        await prisma.validMatricula.create({ data: { code, role } });
         break;
       } catch (err) {
         const isDuplicateCode =
           err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
         if (isDuplicateCode && attempt < 2) {
-          code = await nextMatriculaCode();
+          code = await nextMatriculaCode(role);
           continue;
         }
         throw err;
@@ -52,12 +57,12 @@ export async function createMatricula(): Promise<string> {
     throw toActionError(err, "createMatricula");
   }
 
-  revalidatePath("/lobby/matriculas");
+  revalidatePath(PATH);
   return code;
 }
 
 export async function deleteMatricula(id: string) {
-  await requireTeacher();
+  await requireAdmin();
 
   try {
     const matricula = await prisma.validMatricula.findUnique({ where: { id } });
@@ -79,5 +84,5 @@ export async function deleteMatricula(id: string) {
     throw toActionError(err, "deleteMatricula");
   }
 
-  revalidatePath("/lobby/matriculas");
+  revalidatePath(PATH);
 }

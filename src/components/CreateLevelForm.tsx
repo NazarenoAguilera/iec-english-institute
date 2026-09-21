@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { LevelKind } from "@prisma/client";
 import { createLevel } from "@/lib/actions/content";
+import { LEVEL_KIND_OPTIONS } from "@/components/LevelCard";
+import { buttonClass, inputClass } from "@/components/ui";
 
 export function CreateLevelForm() {
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<LevelKind>("REGULAR");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -13,7 +17,7 @@ export function CreateLevelForm() {
     setError(null);
     startTransition(async () => {
       try {
-        await createLevel(name);
+        await createLevel(name, kind);
         setName("");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Error al crear el nivel");
@@ -22,20 +26,29 @@ export function CreateLevelForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Nombre del nivel (ej: C2)"
-          className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+          placeholder="Nombre del nivel (ej: 1st Year)"
+          aria-label="Nombre del nivel"
+          className={inputClass}
         />
-        <button
-          type="submit"
-          disabled={isPending}
-          className="whitespace-nowrap rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+        <select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as LevelKind)}
+          aria-label="Tipo de nivel"
+          className={inputClass}
         >
-          {isPending ? "Creando..." : "Crear nivel"}
+          {LEVEL_KIND_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={isPending} className={buttonClass()}>
+          {isPending ? "Creando…" : "Crear nivel"}
         </button>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}

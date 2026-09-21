@@ -1,13 +1,15 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { AppHeader } from "@/components/AppHeader";
+import { getCurrentUser } from "@/lib/session";
+import { canOpenLevel, getAllowedLevelIds } from "@/lib/access";
+import { isStaff, isStudent } from "@/lib/permissions";
 import { CreateClassForm } from "@/components/CreateClassForm";
 import { BulkCreateClassesForm } from "@/components/BulkCreateClassesForm";
 import { ClassRow } from "@/components/ClassRow";
 import { ProgressBar } from "@/components/ProgressBar";
+import { LockedLevel } from "@/components/LockedLevel";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
 
 export async function generateMetadata({
   params,
@@ -25,8 +27,8 @@ export default async function CoursePage({
   params: Promise<{ levelId: string; courseId: string }>;
 }) {
   const { levelId, courseId } = await params;
-  const session = await auth();
-  const currentUserId = session?.user?.id ?? "";
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
@@ -35,7 +37,7 @@ export default async function CoursePage({
       classes: {
         orderBy: { orderIndex: "asc" },
         include: {
-          completions: { where: { userId: currentUserId }, select: { id: true } },
+          completions: { where: { userId: user.id }, select: { id: true } },
         },
       },
     },
@@ -43,53 +45,52 @@ export default async function CoursePage({
 
   if (!course || course.levelId !== levelId) notFound();
 
-  const isTeacher = session?.user.role === "TEACHER";
-  const isStudent = session?.user.role === "STUDENT";
+  const allowed = await getAllowedLevelIds(user);
+  if (!canOpenLevel(allowed, levelId)) return <LockedLevel levelName={course.level.name} />;
+
+  const staff = isStaff(user);
+  const student = isStudent(user);
   const completedCount = course.classes.filter((c) => c.completions.length > 0).length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-sky-50">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-        <Link href={`/lobby/${levelId}`} className="text-sm font-medium text-sky-600 hover:underline">
-          &larr; Volver a {course.level.name}
-        </Link>
-        <h1 className="mb-2 mt-2 text-2xl font-semibold text-slate-900">{course.title}</h1>
+    <>
+      <PageHeader
+        back={{ href: `/lobby/${levelId}`, label: `Volver a ${course.level.name}` }}
+        eyebrow={course.level.name}
+        title={course.title}
+      />
 
-        {isStudent && course.classes.length > 0 && (
-          <div className="mb-6 max-w-sm">
-            <ProgressBar completed={completedCount} total={course.classes.length} />
-          </div>
+      {student && course.classes.length > 0 && (
+        <Card className="mb-6 max-w-md">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Tu progreso</p>
+          <ProgressBar completed={completedCount} total={course.classes.length} />
+        </Card>
+      )}
+
+      <div className="flex flex-col gap-3">
+        {course.classes.map((cls, i) => (
+          <ClassRow
+            key={cls.id}
+            levelId={levelId}
+            courseId={courseId}
+            index={i}
+            isTeacher={staff}
+            isCompleted={cls.completions.length > 0}
+            cls={{ id: cls.id, title: cls.title, description: cls.description }}
+          />
+        ))}
+        {course.classes.length === 0 && (
+          <EmptyState icon="book" title="Todavía no hay clases en este curso" />
         )}
-        {!isStudent && <div className="mb-4" />}
+      </div>
 
-        <div className="flex flex-col gap-3">
-          {course.classes.map((cls, i) => (
-            <ClassRow
-              key={cls.id}
-              levelId={levelId}
-              courseId={courseId}
-              index={i}
-              isTeacher={isTeacher}
-              isCompleted={cls.completions.length > 0}
-              cls={{ id: cls.id, title: cls.title, description: cls.description }}
-            />
-          ))}
-          {course.classes.length === 0 && (
-            <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-              Todavia no hay clases en este curso.
-            </p>
-          )}
-        </div>
-
-        {isTeacher && (
-          <div className="mt-8">
-            <h2 className="mb-2 text-sm font-semibold text-slate-700">Crear clase nueva</h2>
-            <CreateClassForm levelId={levelId} courseId={courseId} />
-            <BulkCreateClassesForm levelId={levelId} courseId={courseId} />
-          </div>
-        )}
-      </main>
-    </div>
+      {staff && (
+        <Card className="mt-8 flex flex-col gap-4">
+          <h2 className="text-sm font-semibold text-slate-800">Crear clase nueva</h2>
+          <CreateClassForm levelId={levelId} courseId={courseId} />
+          <BulkCreateClassesForm levelId={levelId} courseId={courseId} />
+        </Card>
+      )}
+    </>
   );
 }

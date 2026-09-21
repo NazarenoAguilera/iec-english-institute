@@ -13,30 +13,33 @@ import { createMatricula, deleteMatricula } from "@/lib/actions/matriculas";
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
 
-function session(role: "TEACHER" | "STUDENT") {
-  return { user: { id: "u1", role } } as never;
+function loginAs(role: "TEACHER" | "STUDENT" | "ADMIN", isAdmin = false) {
+  authMock.mockResolvedValue({ user: { id: "u1", role } } as never);
+  prismaMock.user.findUnique.mockResolvedValue({ id: "u1", name: "Test", role, isAdmin } as never);
 }
+
+const ADMIN_ONLY = "Solo un administrador puede realizar esta accion";
 
 describe("createMatricula", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("rejects when the caller is not a teacher", async () => {
-    authMock.mockResolvedValue(session("STUDENT"));
+  it("rejects when the caller is a teacher without admin permission", async () => {
+    loginAs("TEACHER");
 
-    await expect(createMatricula()).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    await expect(createMatricula()).rejects.toThrow(ADMIN_ONLY);
     expect(prismaMock.validMatricula.create).not.toHaveBeenCalled();
   });
 
   it("rejects when there is no session", async () => {
     authMock.mockResolvedValue(null);
 
-    await expect(createMatricula()).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    await expect(createMatricula()).rejects.toThrow(ADMIN_ONLY);
   });
 
-  it("issues the next sequential code for a teacher", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
+  it("issues the next sequential teacher code for an admin", async () => {
+    loginAs("ADMIN");
     prismaMock.validMatricula.findMany.mockResolvedValue([
       { code: "PROF-0001" },
       { code: "PROF-0002" },
@@ -46,7 +49,22 @@ describe("createMatricula", () => {
     const code = await createMatricula();
 
     expect(code).toBe("PROF-0003");
-    expect(prismaMock.validMatricula.create).toHaveBeenCalledWith({ data: { code: "PROF-0003" } });
+    expect(prismaMock.validMatricula.create).toHaveBeenCalledWith({
+      data: { code: "PROF-0003", role: "TEACHER" },
+    });
+  });
+
+  it("lets a teacher with admin permission issue admin codes with their own prefix", async () => {
+    loginAs("TEACHER", true);
+    prismaMock.validMatricula.findMany.mockResolvedValue([] as never);
+    prismaMock.validMatricula.create.mockResolvedValue({} as never);
+
+    const code = await createMatricula("ADMIN");
+
+    expect(code).toBe("ADM-0001");
+    expect(prismaMock.validMatricula.create).toHaveBeenCalledWith({
+      data: { code: "ADM-0001", role: "ADMIN" },
+    });
   });
 });
 
@@ -56,7 +74,7 @@ describe("deleteMatricula", () => {
   });
 
   it("rejects deleting a matricula that is already used", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
+    loginAs("ADMIN");
     prismaMock.validMatricula.findUnique.mockResolvedValue({
       id: "m1",
       code: "PROF-0001",
@@ -70,7 +88,7 @@ describe("deleteMatricula", () => {
   });
 
   it("deletes an unused matricula", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
+    loginAs("ADMIN");
     prismaMock.validMatricula.findUnique.mockResolvedValue({
       id: "m1",
       code: "PROF-0001",
@@ -83,10 +101,10 @@ describe("deleteMatricula", () => {
     expect(prismaMock.validMatricula.delete).toHaveBeenCalledWith({ where: { id: "m1" } });
   });
 
-  it("rejects when the caller is not a teacher", async () => {
-    authMock.mockResolvedValue(session("STUDENT"));
+  it("rejects when the caller is not an admin", async () => {
+    loginAs("STUDENT");
 
-    await expect(deleteMatricula("m1")).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    await expect(deleteMatricula("m1")).rejects.toThrow(ADMIN_ONLY);
     expect(prismaMock.validMatricula.findUnique).not.toHaveBeenCalled();
   });
 });

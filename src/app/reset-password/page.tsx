@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { resetPassword } from "@/lib/actions/passwordReset";
 import { FormField } from "@/components/FormField";
-import { Logo } from "@/components/Logo";
+import { AuthShell } from "@/components/AuthShell";
+import { buttonClass } from "@/components/ui";
 
 function ResetPasswordForm() {
   const token = useSearchParams().get("token") ?? "";
@@ -28,8 +29,8 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <p className="text-sm text-red-600">
-        Este link de recuperacion no es valido. Pedi uno nuevo desde{" "}
+      <p className="text-sm text-red-600" role="alert">
+        Este link de recuperación no es válido. Pedí uno nuevo desde{" "}
         <Link href="/forgot-password" className="font-medium text-sky-600 hover:underline">
           recuperar contraseña
         </Link>
@@ -46,18 +47,20 @@ function ResetPasswordForm() {
         type="password"
         required
         minLength={8}
+        autoComplete="new-password"
+        hint="Mínimo 8 caracteres."
         value={password}
         onChange={setPassword}
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p className="text-sm text-red-600" role="alert">
+          {error}
+        </p>
+      )}
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-2 rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-50"
-      >
-        {isPending ? "Guardando..." : "Guardar nueva contraseña"}
+      <button type="submit" disabled={isPending} className={`${buttonClass()} w-full !py-2.5`}>
+        {isPending ? "Guardando…" : "Guardar nueva contraseña"}
       </button>
     </form>
   );
@@ -65,14 +68,10 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 py-12">
-      <Logo size={48} />
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="mb-6 text-xl font-semibold text-slate-900">Elegir nueva contraseña</h1>
-        <Suspense fallback={null}>
-          <ResetPasswordForm />
-        </Suspense>
-      </div>
-    </main>
+    <AuthShell title="Elegir nueva contraseña">
+      <Suspense fallback={null}>
+        <ResetPasswordForm />
+      </Suspense>
+    </AuthShell>
   );
 }

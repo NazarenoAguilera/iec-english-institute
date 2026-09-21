@@ -2,20 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { Role } from "@prisma/client";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
+import { requireAdmin } from "@/lib/authz";
 
-async function requireTeacher() {
-  const session = await auth();
-  if (!session?.user || session.user.role !== Role.TEACHER) {
-    throw new Error("Solo un profesor puede realizar esta accion");
-  }
-  return session.user;
-}
-
+/** Elimina por completo la cuenta de un alumno (no confundir con darlo de baja de un curso). */
 export async function deleteStudent(userId: string) {
-  await requireTeacher();
+  await requireAdmin();
 
   try {
     const student = await prisma.user.findUnique({ where: { id: userId } });
@@ -34,5 +27,6 @@ export async function deleteStudent(userId: string) {
     throw toActionError(err, "deleteStudent");
   }
 
-  revalidatePath("/lobby/progreso");
+  revalidatePath("/lobby/administracion/cuentas");
+  revalidatePath("/lobby/alumnos");
 }

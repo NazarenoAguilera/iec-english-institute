@@ -1,186 +1,307 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { EnrollmentStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { AppHeader } from "@/components/AppHeader";
-import { InstituteFooter } from "@/components/InstituteFooter";
-import { LevelCard } from "@/components/LevelCard";
-import { CreateLevelForm } from "@/components/CreateLevelForm";
-import { getLevelIcon } from "@/lib/levelIcons";
+import { getCurrentUser, type CurrentUser } from "@/lib/session";
+import { canOpenLevel, currentYear, getAllowedLevelIds } from "@/lib/access";
+import { isAdmin, isStaff } from "@/lib/permissions";
+import { GroupCard } from "@/components/GroupCard";
+import { Icon } from "@/components/Icon";
+import { Card, EmptyState, SectionTitle, StatCard, buttonClass } from "@/components/ui";
 
-const LEVEL_ACCENTS = [
-  "from-sky-400 to-sky-600",
-  "from-blue-400 to-blue-600",
-  "from-cyan-400 to-cyan-600",
-  "from-indigo-400 to-indigo-600",
-];
+export const metadata: Metadata = { title: "Inicio · IEC English Institute" };
 
-function StatChip({ label, value }: { label: string; value: number }) {
+function Hero({
+  greeting,
+  title,
+  description,
+  children,
+}: {
+  greeting?: string;
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className="rounded-xl bg-white/10 p-3 text-center backdrop-blur">
-      <p className="text-xl font-semibold">{value}</p>
-      <p className="text-xs text-sky-100">{label}</p>
+    <div className="mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 to-blue-800 p-6 text-white shadow-sm sm:p-8">
+      {greeting && <p className="text-sm font-medium text-sky-100">{greeting}</p>}
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+      <p className="mt-2 max-w-xl text-sm text-sky-100">{description}</p>
+      {children}
     </div>
   );
 }
 
-export default async function LobbyPage() {
-  const session = await auth();
-  const currentUserId = session?.user?.id ?? "";
-  const isTeacher = session?.user.role === "TEACHER";
-  const isStudent = session?.user.role === "STUDENT";
-
-  const levels = await prisma.level.findMany({ orderBy: { order: "asc" } });
-
-  const levelProgress: Record<string, { completed: number; total: number }> = {};
-  const overall = { completed: 0, total: 0 };
-  let nextClass:
-    | { levelId: string; courseId: string; classId: string; title: string }
-    | null = null;
-  let teacherStats: { courses: number; classes: number; students: number } | null = null;
-
-  if (isStudent) {
-    const classes = await prisma.class.findMany({
-      orderBy: [
-        { course: { level: { order: "asc" } } },
-        { course: { order: "asc" } },
-        { orderIndex: "asc" },
-      ],
-      include: {
-        course: { include: { level: true } },
-        completions: { where: { userId: currentUserId }, select: { id: true } },
+async function StudentHome({ user }: { user: CurrentUser }) {
+  const year = currentYear();
+  const [allowed, enrollments, student] = await Promise.all([
+    getAllowedLevelIds(user),
+    prisma.enrollment.findMany({
+      where: { student: { userId: user.id }, status: EnrollmentStatus.ACTIVE, group: { year } },
+      orderBy: { group: { name: "asc" } },
+      select: {
+        group: {
+          select: {
+            id: true,
+            name: true,
+            weekdays: true,
+            startTime: true,
+            room: true,
+            level: { select: { name: true, kind: true } },
+            teacher: { select: { name: true } },
+          },
+        },
       },
-    });
+    }),
+    prisma.student.findUnique({ where: { userId: user.id }, select: { id: true } }),
+  ]);
 
-    for (const cls of classes) {
-      const levelId = cls.course.level.id;
-      levelProgress[levelId] ??= { completed: 0, total: 0 };
-      levelProgress[levelId].total += 1;
-      overall.total += 1;
+  const classes = await prisma.class.findMany({
+    orderBy: [
+      { course: { level: { order: "asc" } } },
+      { course: { order: "asc" } },
+      { orderIndex: "asc" },
+    ],
+    select: {
+      id: true,
+      title: true,
+      courseId: true,
+      course: { select: { levelId: true } },
+      completions: { where: { userId: user.id }, select: { id: true } },
+    },
+  });
 
-      if (cls.completions.length > 0) {
-        levelProgress[levelId].completed += 1;
-        overall.completed += 1;
-      } else if (!nextClass) {
-        nextClass = {
-          levelId,
-          courseId: cls.courseId,
-          classId: cls.id,
-          title: cls.title,
-        };
-      }
-    }
-  }
-
-  if (isTeacher) {
-    const [courses, classes, students] = await Promise.all([
-      prisma.course.count(),
-      prisma.class.count(),
-      prisma.user.count({ where: { role: "STUDENT" } }),
-    ]);
-    teacherStats = { courses, classes, students };
-  }
-
-  const overallPct = overall.total === 0 ? 0 : Math.round((overall.completed / overall.total) * 100);
-  const firstName = session?.user?.name?.split(" ")[0];
+  const visible = classes.filter((c) => canOpenLevel(allowed, c.course.levelId));
+  const completed = visible.filter((c) => c.completions.length > 0).length;
+  const next = visible.find((c) => c.completions.length === 0);
+  const pct = visible.length === 0 ? 0 : Math.round((completed / visible.length) * 100);
+  const firstName = user.firstName ?? user.name.split(" ")[0];
 
   return (
-    <div className="flex min-h-screen flex-col bg-sky-50">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-        <div className="mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 p-6 text-white shadow-sm sm:p-8">
-          {firstName && <p className="text-sm font-medium text-sky-100">Hola, {firstName}</p>}
-          <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
-            {isTeacher ? "Tu panel de profesor" : "Elegi un nivel para seguir aprendiendo"}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-sky-100">
-            {isTeacher
-              ? "Gestiona tus niveles, cursos y clases desde aca."
-              : "Explora los niveles disponibles, segui tu progreso y retoma donde lo dejaste."}
-          </p>
-
-          {isStudent && overall.total > 0 && (
-            <div className="mt-6 flex flex-col gap-4 rounded-xl bg-white/10 p-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span>Tu progreso general</span>
-                  <span className="font-semibold">
-                    {overall.completed}/{overall.total} clases
-                  </span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-                  <div
-                    className="h-full rounded-full bg-white transition-all"
-                    style={{ width: `${overallPct}%` }}
-                  />
-                </div>
-              </div>
-              {nextClass ? (
-                <Link
-                  href={`/lobby/${nextClass.levelId}/${nextClass.courseId}/${nextClass.classId}`}
-                  className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-sky-700 transition hover:bg-sky-50"
-                >
-                  Continuar: {nextClass.title} &rarr;
-                </Link>
-              ) : (
-                <span className="shrink-0 rounded-full bg-emerald-400/20 px-4 py-2 text-center text-sm font-semibold text-emerald-50">
-                  🎉 Completaste todo el contenido disponible
+    <>
+      <Hero
+        greeting={`Hola, ${firstName}`}
+        title="Tu espacio de estudio"
+        description="Retomá tus clases, seguí tu progreso y encontrá todo el material de tus cursos."
+      >
+        {visible.length > 0 && (
+          <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-white/10 p-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex-1">
+              <div className="flex items-center justify-between text-sm">
+                <span>Tu progreso general</span>
+                <span className="font-semibold">
+                  {completed}/{visible.length} clases · {pct}%
                 </span>
-              )}
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-white transition-all" style={{ width: `${pct}%` }} />
+              </div>
             </div>
-          )}
-
-          {isTeacher && teacherStats && (
-            <>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <StatChip label="Niveles" value={levels.length} />
-                <StatChip label="Cursos" value={teacherStats.courses} />
-                <StatChip label="Clases" value={teacherStats.classes} />
-                <StatChip label="Alumnos" value={teacherStats.students} />
-              </div>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link
-                  href="/lobby/progreso"
-                  className="inline-block rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
-                >
-                  Ver progreso de alumnos &rarr;
-                </Link>
-                <Link
-                  href="/lobby/matriculas"
-                  className="inline-block rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
-                >
-                  Gestionar matriculas de profesor &rarr;
-                </Link>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold text-slate-900">Niveles</h2>
-          <p className="mt-1 text-sm text-slate-500">Entra a un nivel para ver sus cursos y clases.</p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {levels.map((level, i) => (
-            <LevelCard
-              key={level.id}
-              level={level}
-              accentClass={LEVEL_ACCENTS[i % LEVEL_ACCENTS.length]}
-              icon={getLevelIcon(level.name)}
-              isTeacher={isTeacher}
-              progress={isStudent ? levelProgress[level.id] : undefined}
-            />
-          ))}
-        </div>
-
-        {isTeacher && (
-          <div className="mt-8 rounded-xl border border-sky-100 bg-white p-4">
-            <h2 className="mb-2 text-sm font-semibold text-slate-700">Crear nivel nuevo</h2>
-            <CreateLevelForm />
+            {next ? (
+              <Link
+                href={`/lobby/${next.course.levelId}/${next.courseId}/${next.id}`}
+                className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-sky-700 transition hover:bg-sky-50"
+              >
+                Continuar: {next.title} &rarr;
+              </Link>
+            ) : (
+              <span className="shrink-0 rounded-full bg-emerald-400/20 px-4 py-2 text-center text-sm font-semibold text-emerald-50">
+                Completaste todo el contenido disponible
+              </span>
+            )}
           </div>
         )}
-      </main>
-      <InstituteFooter />
-    </div>
+      </Hero>
+
+      <section className="mb-10">
+        <SectionTitle
+          action={
+            <Link href="/lobby/grupos" className="text-sm font-medium text-sky-600 hover:underline">
+              Ver todos
+            </Link>
+          }
+        >
+          Mis cursos
+        </SectionTitle>
+        {enrollments.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {enrollments.map(({ group }) => (
+              <GroupCard
+                key={group.id}
+                group={{
+                  ...group,
+                  levelName: group.level.name,
+                  levelKind: group.level.kind,
+                  teacherName: group.teacher?.name ?? null,
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="users"
+            title={student ? "Todavía no estás inscripto/a en ningún curso" : "Tu cuenta todavía no está asociada a un curso"}
+            description="Cuando tu profesor/a te sume a la lista de un grupo, vas a verlo acá. Mientras tanto podés explorar todo el contenido."
+            action={
+              <Link href="/lobby/contenido" className={buttonClass()}>
+                Explorar contenido
+              </Link>
+            }
+          />
+        )}
+      </section>
+    </>
   );
+}
+
+async function StaffHome({ user }: { user: CurrentUser }) {
+  const admin = isAdmin(user);
+  const year = currentYear();
+  const teacherFilter = user.role === "TEACHER" ? { teacherId: user.id } : {};
+
+  const [groups, groupCount, activeStudents, levels, classes, unlinkedAccounts, unassignedGroups] = await Promise.all([
+    prisma.group.findMany({
+      where: { year, ...teacherFilter },
+      orderBy: [{ level: { order: "asc" } }, { name: "asc" }],
+      take: 6,
+      select: {
+        id: true,
+        name: true,
+        weekdays: true,
+        startTime: true,
+        room: true,
+        level: { select: { name: true, kind: true } },
+        teacher: { select: { name: true } },
+        _count: { select: { enrollments: { where: { status: EnrollmentStatus.ACTIVE } } } },
+      },
+    }),
+    prisma.group.count({ where: { year, ...teacherFilter } }),
+    prisma.student.count({
+      where: { enrollments: { some: { status: EnrollmentStatus.ACTIVE, group: { year, ...teacherFilter } } } },
+    }),
+    prisma.level.count(),
+    prisma.class.count(),
+    prisma.user.count({ where: { role: "STUDENT", student: null } }),
+    admin ? prisma.group.count({ where: { year, teacherId: null } }) : Promise.resolve(0),
+  ]);
+
+  const firstName = user.firstName ?? user.name.split(" ")[0];
+  const myGroups = user.role === "TEACHER";
+
+  return (
+    <>
+      <Hero
+        greeting={`Hola, ${firstName}`}
+        title={admin ? "Panel de administración" : "Tu panel de profesor/a"}
+        description={
+          admin
+            ? "Gestioná grupos, alumnos, profesores y todo lo que pasa en el instituto."
+            : "Tus grupos, tus alumnos y el contenido de tus clases, en un solo lugar."
+        }
+      >
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/lobby/grupos/nuevo"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-50"
+          >
+            <Icon name="plus" className="h-4 w-4" />
+            Crear grupo
+          </Link>
+          <Link
+            href="/lobby/alumnos"
+            className="inline-flex items-center rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+          >
+            Ver alumnos
+          </Link>
+        </div>
+      </Hero>
+
+      <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard icon="users" label={myGroups && !admin ? "Mis grupos" : "Grupos"} value={groupCount} tone="sky" />
+        <StatCard icon="user" label="Alumnos activos" value={activeStudents} tone="emerald" />
+        <StatCard icon="layers" label="Niveles" value={levels} tone="indigo" />
+        <StatCard icon="book" label="Clases cargadas" value={classes} tone="amber" />
+      </div>
+
+      {(unlinkedAccounts > 0 || unassignedGroups > 0) && (
+        <Card className="mb-10 border-amber-200 bg-amber-50/60">
+          <div className="flex items-start gap-3">
+            <Icon name="alert" className="mt-0.5 h-5 w-5 text-amber-600" />
+            <div className="text-sm text-amber-900">
+              <p className="font-semibold">Pendientes</p>
+              <ul className="mt-1 list-disc pl-5">
+                {unlinkedAccounts > 0 && (
+                  <li>
+                    {unlinkedAccounts} cuenta{unlinkedAccounts === 1 ? "" : "s"} de alumnos sin vincular a una lista.{" "}
+                    <Link href="/lobby/alumnos" className="font-semibold underline">
+                      Revisar
+                    </Link>
+                  </li>
+                )}
+                {unassignedGroups > 0 && (
+                  <li>
+                    {unassignedGroups} grupo{unassignedGroups === 1 ? "" : "s"} sin profesor asignado.{" "}
+                    <Link href="/lobby/grupos" className="font-semibold underline">
+                      Revisar
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      <section>
+        <SectionTitle
+          action={
+            <Link href="/lobby/grupos" className="text-sm font-medium text-sky-600 hover:underline">
+              Ver todos
+            </Link>
+          }
+        >
+          {myGroups ? "Mis grupos" : "Grupos"}
+        </SectionTitle>
+        {groups.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {groups.map((g) => (
+              <GroupCard
+                key={g.id}
+                group={{
+                  id: g.id,
+                  name: g.name,
+                  weekdays: g.weekdays,
+                  startTime: g.startTime,
+                  room: g.room,
+                  levelName: g.level.name,
+                  levelKind: g.level.kind,
+                  teacherName: g.teacher?.name ?? null,
+                  activeStudents: g._count.enrollments,
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="users"
+            title="Todavía no hay grupos"
+            description="Creá un grupo con su nivel, días y horario, y después cargá la lista de alumnos."
+            action={
+              <Link href="/lobby/grupos/nuevo" className={buttonClass()}>
+                Crear grupo
+              </Link>
+            }
+          />
+        )}
+      </section>
+    </>
+  );
+}
+
+export default async function LobbyPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  return isStaff(user) ? <StaffHome user={user} /> : <StudentHome user={user} />;
 }

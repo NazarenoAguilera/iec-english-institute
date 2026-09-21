@@ -11,7 +11,8 @@ const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 
 function studentFormData(overrides: Record<string, string> = {}) {
   const data = new FormData();
-  data.set("name", overrides.name ?? "Alumno Test");
+  data.set("firstName", overrides.firstName ?? "Alumno");
+  data.set("lastName", overrides.lastName ?? "Test");
   data.set("email", overrides.email ?? "alumno@test.com");
   data.set("password", overrides.password ?? "password123");
   data.set("role", "STUDENT");
@@ -21,7 +22,8 @@ function studentFormData(overrides: Record<string, string> = {}) {
 
 function teacherFormData(overrides: Record<string, string> = {}) {
   const data = new FormData();
-  data.set("name", overrides.name ?? "Profesor Test");
+  data.set("firstName", overrides.firstName ?? "Profesor");
+  data.set("lastName", overrides.lastName ?? "Test");
   data.set("email", overrides.email ?? "profesor@test.com");
   data.set("password", overrides.password ?? "password123");
   data.set("role", "TEACHER");
@@ -59,7 +61,13 @@ describe("registerUser", () => {
     expect(result).toEqual({ success: true });
     expect(prismaMock.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ email: "alumno@test.com", role: "STUDENT" }),
+        data: expect.objectContaining({
+          email: "alumno@test.com",
+          role: "STUDENT",
+          name: "Alumno Test",
+          firstName: "Alumno",
+          lastName: "Test",
+        }),
       })
     );
   });
@@ -104,6 +112,7 @@ describe("registerUser", () => {
       id: "m1",
       code: "PROF-0001",
       usedByUserId: null,
+      role: "TEACHER",
     } as never);
     prismaMock.$transaction.mockImplementation((cb) =>
       (cb as (tx: typeof prismaMock) => unknown)(prismaMock) as never
@@ -114,6 +123,9 @@ describe("registerUser", () => {
     const result = await registerUser(teacherFormData());
 
     expect(result).toEqual({ success: true });
+    expect(prismaMock.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ role: "TEACHER" }) })
+    );
     expect(prismaMock.validMatricula.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { code: "PROF-0001", usedByUserId: null } })
     );
@@ -138,5 +150,36 @@ describe("registerUser", () => {
       success: false,
       error: "Esa matricula ya fue utilizada para registrar una cuenta",
     });
+  });
+
+  it("creates an administrator when the matricula was issued for admins", async () => {
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    prismaMock.validMatricula.findUnique.mockResolvedValue({
+      id: "m2",
+      code: "ADM-0001",
+      usedByUserId: null,
+      role: "ADMIN",
+    } as never);
+    prismaMock.$transaction.mockImplementation((cb) =>
+      (cb as (tx: typeof prismaMock) => unknown)(prismaMock) as never
+    );
+    prismaMock.user.create.mockResolvedValue({ id: "a1" } as never);
+    prismaMock.validMatricula.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await registerUser(teacherFormData({ matricula: "ADM-0001" }));
+
+    expect(result).toEqual({ success: true });
+    expect(prismaMock.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ role: "ADMIN" }) })
+    );
+  });
+
+  it("requires both first name and last name", async () => {
+    const data = studentFormData({ lastName: "" });
+
+    const result = await registerUser(data);
+
+    expect(result).toEqual({ success: false, error: "El apellido es obligatorio" });
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
   });
 });

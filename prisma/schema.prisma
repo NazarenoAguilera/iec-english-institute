@@ -11,6 +11,18 @@ datasource db {
 enum Role {
   TEACHER
   STUDENT
+  ADMIN
+}
+
+enum LevelKind {
+  REGULAR
+  CONVERSATION
+  LANGUAGE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  DROPPED
 }
 
 enum AttachmentType {
@@ -36,7 +48,12 @@ model User {
   createdAt           DateTime  @default(now())
   failedLoginAttempts Int       @default(0)
   lockedUntil         DateTime?
+  isAdmin             Boolean   @default(false)
+  firstName           String?
+  lastName            String?
 
+  student             Student?
+  groupsTeaching      Group[]              @relation("GroupTeacher")
   classesCreated      Class[]              @relation("ClassCreatedBy")
   attachments         Attachment[]
   comments            Comment[]
@@ -65,6 +82,7 @@ model Notification {
   link      String
   read      Boolean          @default(false)
   createdAt DateTime         @default(now())
+  expiresAt DateTime?
 
   @@index([userId, read])
 }
@@ -73,14 +91,62 @@ model ValidMatricula {
   id         String  @id @default(cuid())
   code       String  @unique
   usedByUserId String? @unique
+  role       Role    @default(TEACHER)
 }
 
 model Level {
-  id          String   @id @default(cuid())
-  name        String   @unique
+  id          String    @id @default(cuid())
+  name        String    @unique
   description String?
   order       Int
+  kind        LevelKind @default(REGULAR)
   courses     Course[]
+  groups      Group[]
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  levelId   String
+  level     Level    @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  teacherId String?
+  teacher   User?    @relation("GroupTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  weekdays  Int[]
+  startTime String?
+  room      String?
+  year      Int
+  createdAt DateTime @default(now())
+
+  enrollments Enrollment[]
+
+  @@unique([name, year])
+  @@index([levelId])
+  @@index([teacherId])
+}
+
+model Student {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  groupId   String
+  group     Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status    EnrollmentStatus @default(ACTIVE)
+  droppedAt DateTime?
+  createdAt DateTime         @default(now())
+
+  @@unique([groupId, studentId])
+  @@index([studentId])
 }
 
 model Course {

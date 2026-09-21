@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { registerUser } from "@/lib/actions/register";
 import { FormField } from "@/components/FormField";
-import { Logo } from "@/components/Logo";
+import { AuthShell } from "@/components/AuthShell";
+import { buttonClass } from "@/components/ui";
 
 export default function RegisterPage() {
   const [role, setRole] = useState<"STUDENT" | "TEACHER">("STUDENT");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [matricula, setMatricula] = useState("");
@@ -31,96 +33,101 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 py-12">
-      <Logo size={48} />
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="mb-6 text-xl font-semibold text-slate-900">Crear cuenta</h1>
-
-        <div className="mb-5 flex gap-1 rounded-lg bg-slate-100 p-1">
-          <button
-            type="button"
-            onClick={() => setRole("STUDENT")}
-            className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-              role === "STUDENT" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
-            }`}
-          >
-            Soy alumno
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole("TEACHER")}
-            className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-              role === "TEACHER" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
-            }`}
-          >
-            Soy profesor
-          </button>
-        </div>
-
-        <form action={handleSubmit} className="flex flex-col gap-4">
-          <input type="hidden" name="role" value={role} />
-
-          <FormField label="Nombre" name="name" type="text" required value={name} onChange={setName} />
-          <FormField label="Email" name="email" type="email" required value={email} onChange={setEmail} />
-          <FormField
-            label="Contraseña"
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={setPassword}
-          />
-
-          {role === "TEACHER" && (
-            <FormField
-              label="Numero de matricula"
-              name="matricula"
-              type="text"
-              required
-              value={matricula}
-              onChange={setMatricula}
-            />
-          )}
-
-          <label className="flex items-start gap-2 text-xs text-slate-500">
-            <input
-              type="checkbox"
-              name="acceptPrivacy"
-              required
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-            />
-            Acepto la{" "}
-            <Link href="/privacidad" target="_blank" className="font-medium text-sky-600 hover:underline">
-              politica de privacidad
-            </Link>
-            .
-          </label>
-
-          {error && <p className="text-sm text-red-600">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={isPending}
-            className="mt-2 rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 disabled:opacity-50"
-          >
-            {isPending ? "Creando cuenta..." : "Crear cuenta"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-500">
-          ¿Ya tenes cuenta?{" "}
-          <Link href="/login" className="font-medium text-sky-600 hover:underline">
-            Iniciar sesion
+    <AuthShell
+      title="Crear cuenta"
+      subtitle="Registrate para acceder a tus clases."
+      footer={
+        <>
+          ¿Ya tenés cuenta?{" "}
+          <Link href="/login" className="font-semibold text-sky-600 hover:underline">
+            Iniciar sesión
           </Link>
-        </p>
+        </>
+      }
+    >
+      <div className="mb-5 flex gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={role === "STUDENT"}
+          onClick={() => setRole("STUDENT")}
+          className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
+            role === "STUDENT" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
+          }`}
+        >
+          Soy alumno/a
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={role === "TEACHER"}
+          onClick={() => setRole("TEACHER")}
+          className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
+            role === "TEACHER" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
+          }`}
+        >
+          Soy del equipo
+        </button>
       </div>
 
-      <p className="max-w-md text-center text-xs text-slate-400">
-        IEC English Institute es una plataforma educativa. Tus datos se usan
-        unicamente para gestionar tus clases. Si sos menor de edad, te
-        recomendamos registrarte con la supervision de un padre, madre o tutor.
-      </p>
-    </main>
+      <form action={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="role" value={role} />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Nombre" name="firstName" type="text" required autoComplete="given-name" value={firstName} onChange={setFirstName} />
+          <FormField label="Apellido" name="lastName" type="text" required autoComplete="family-name" value={lastName} onChange={setLastName} />
+        </div>
+        <FormField label="Email" name="email" type="email" required autoComplete="email" value={email} onChange={setEmail} />
+        <FormField
+          label="Contraseña"
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+          hint="Mínimo 8 caracteres."
+          value={password}
+          onChange={setPassword}
+        />
+
+        {role === "TEACHER" && (
+          <FormField
+            label="Número de matrícula"
+            name="matricula"
+            type="text"
+            required
+            hint="Te lo entrega el instituto (profesores y administración)."
+            value={matricula}
+            onChange={setMatricula}
+          />
+        )}
+
+        <label className="flex items-start gap-2 text-xs text-slate-500">
+          <input
+            type="checkbox"
+            name="acceptPrivacy"
+            required
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+          />
+          <span>
+            Acepto la{" "}
+            <Link href="/privacidad" target="_blank" className="font-medium text-sky-600 hover:underline">
+              política de privacidad
+            </Link>
+            .
+          </span>
+        </label>
+
+        {error && (
+          <p className="text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={isPending} className={`${buttonClass()} w-full !py-2.5`}>
+          {isPending ? "Creando cuenta…" : "Crear cuenta"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

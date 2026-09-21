@@ -43,9 +43,13 @@ export default function PrivacyPage() {
         <Section title="1. Que informacion recopilamos">
           <p>Para poder darte una cuenta y gestionar tus clases, guardamos:</p>
           <ul className="ml-5 list-disc">
-            <li>Tu nombre y direccion de email.</li>
+            <li>Tu nombre, apellido y direccion de email.</li>
             <li>Tu contraseña, nunca en texto plano: se guarda encriptada (hasheada) y ni el equipo del instituto puede leerla.</li>
-            <li>Tu rol (alumno o profesor) y, si sos profesor, el numero de matricula con el que te registraste.</li>
+            <li>Tu rol (alumno, profesor o administrador) y, si sos parte del equipo, el numero de matricula con el que te registraste.</li>
+            <li>
+              Los cursos (grupos) en los que estas inscripto: tu nombre figura en la lista del grupo,
+              que ven el profesor a cargo y la administracion del instituto.
+            </li>
             <li>
               Tu progreso en las clases (que clases completaste), los comentarios que escribis, y
               el material que subis o que un profesor sube para vos (archivos, links).

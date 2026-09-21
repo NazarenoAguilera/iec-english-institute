@@ -1,9 +1,9 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { AppHeader } from "@/components/AppHeader";
+import { getCurrentUser } from "@/lib/session";
+import { canOpenLevel, getAllowedLevelIds } from "@/lib/access";
+import { isStaff, isStudent } from "@/lib/permissions";
 import { AddContentBlockForm } from "@/components/AddContentBlockForm";
 import { AddAttachmentLinkForm } from "@/components/AddAttachmentLinkForm";
 import { AddAttachmentFileForm } from "@/components/AddAttachmentFileForm";
@@ -12,6 +12,8 @@ import { ContentBlockRow } from "@/components/ContentBlockRow";
 import { ClassCompletionToggle } from "@/components/ClassCompletionToggle";
 import { AttachmentCard } from "@/components/AttachmentCard";
 import { CommentRow } from "@/components/CommentRow";
+import { LockedLevel } from "@/components/LockedLevel";
+import { Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 
 export async function generateMetadata({
   params,
@@ -29,51 +31,50 @@ export default async function ClassPage({
   params: Promise<{ levelId: string; courseId: string; classId: string }>;
 }) {
   const { levelId, courseId, classId } = await params;
-  const session = await auth();
-  const currentUserId = session?.user?.id ?? "";
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
   const cls = await prisma.class.findUnique({
     where: { id: classId },
     include: {
-      course: true,
+      course: { include: { level: true } },
       contentBlocks: { orderBy: { order: "asc" } },
       attachments: { orderBy: { createdAt: "asc" } },
       comments: { orderBy: { createdAt: "asc" }, include: { author: true } },
-      completions: { where: { userId: currentUserId }, select: { id: true } },
+      completions: { where: { userId: user.id }, select: { id: true } },
     },
   });
 
   if (!cls || cls.courseId !== courseId || cls.course.levelId !== levelId) notFound();
 
-  const isTeacher = session?.user.role === "TEACHER";
-  const isStudent = session?.user.role === "STUDENT";
+  const allowed = await getAllowedLevelIds(user);
+  if (!canOpenLevel(allowed, levelId)) return <LockedLevel levelName={cls.course.level.name} />;
+
+  const staff = isStaff(user);
+  const student = isStudent(user);
 
   return (
-    <div className="flex min-h-screen flex-col bg-sky-50">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-        <Link href={`/lobby/${levelId}/${courseId}`} className="text-sm font-medium text-sky-600 hover:underline">
-          &larr; Volver a {cls.course.title}
-        </Link>
-        <div className="mb-8 mt-2 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="mb-1 text-2xl font-semibold text-slate-900">{cls.title}</h1>
-            {cls.description && <p className="text-slate-500">{cls.description}</p>}
-          </div>
-          {isStudent && (
+    <>
+      <PageHeader
+        back={{ href: `/lobby/${levelId}/${courseId}`, label: `Volver a ${cls.course.title}` }}
+        eyebrow={`${cls.course.level.name} · ${cls.course.title}`}
+        title={cls.title}
+        description={cls.description}
+        actions={
+          student && (
             <ClassCompletionToggle
               levelId={levelId}
               courseId={courseId}
               classId={classId}
               initialCompleted={cls.completions.length > 0}
             />
-          )}
-        </div>
+          )
+        }
+      />
 
+      <div className="max-w-3xl">
         <section className="mb-10">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-            Contenido
-          </h2>
+          <SectionTitle>Contenido</SectionTitle>
           <div className="flex flex-col gap-3">
             {cls.contentBlocks.map((block) => (
               <ContentBlockRow
@@ -81,17 +82,15 @@ export default async function ClassPage({
                 levelId={levelId}
                 courseId={courseId}
                 classId={classId}
-                isTeacher={isTeacher}
+                isTeacher={staff}
                 block={{ id: block.id, body: block.body }}
               />
             ))}
             {cls.contentBlocks.length === 0 && (
-              <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-                Esta clase todavia no tiene contenido.
-              </p>
+              <EmptyState icon="book" title="Esta clase todavía no tiene contenido" />
             )}
           </div>
-          {isTeacher && (
+          {staff && (
             <div className="mt-3">
               <AddContentBlockForm levelId={levelId} courseId={courseId} classId={classId} />
             </div>
@@ -99,9 +98,7 @@ export default async function ClassPage({
         </section>
 
         <section className="mb-10">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-            Material adjunto
-          </h2>
+          <SectionTitle>Material adjunto</SectionTitle>
           <div className="flex flex-col gap-4">
             {cls.attachments.map((attachment) => (
               <AttachmentCard
@@ -109,38 +106,34 @@ export default async function ClassPage({
                 levelId={levelId}
                 courseId={courseId}
                 classId={classId}
-                isTeacher={isTeacher}
+                isTeacher={staff}
                 attachment={attachment}
               />
             ))}
             {cls.attachments.length === 0 && (
-              <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-                No hay material adjunto todavia.
-              </p>
+              <EmptyState icon="download" title="No hay material adjunto todavía" />
             )}
           </div>
-          {isTeacher && (
-            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-sky-100 bg-white p-4">
+          {staff && (
+            <Card className="mt-4 flex flex-col gap-4">
               <div>
-                <p className="mb-1 text-xs font-medium text-slate-500">
-                  Subir archivo (PDF, video, audio, imagen &mdash; max 20MB)
+                <p className="mb-1.5 text-xs font-medium text-slate-500">
+                  Subir archivo (PDF, video, audio, imagen — máx. 20 MB)
                 </p>
                 <AddAttachmentFileForm levelId={levelId} courseId={courseId} classId={classId} />
               </div>
               <div>
-                <p className="mb-1 text-xs font-medium text-slate-500">
+                <p className="mb-1.5 text-xs font-medium text-slate-500">
                   O agregar un link externo (los links de YouTube o Vimeo se muestran con reproductor)
                 </p>
                 <AddAttachmentLinkForm levelId={levelId} courseId={courseId} classId={classId} />
               </div>
-            </div>
+            </Card>
           )}
         </section>
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-            Comentarios
-          </h2>
+          <SectionTitle>Comentarios</SectionTitle>
           <div className="mb-4 flex flex-col gap-3">
             {cls.comments.map((comment) => (
               <CommentRow
@@ -148,19 +141,17 @@ export default async function ClassPage({
                 levelId={levelId}
                 courseId={courseId}
                 classId={classId}
-                isTeacher={isTeacher}
+                isTeacher={staff}
                 comment={comment}
               />
             ))}
             {cls.comments.length === 0 && (
-              <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-                Todavia no hay comentarios.
-              </p>
+              <EmptyState icon="clipboard" title="Todavía no hay comentarios" />
             )}
           </div>
           <AddCommentForm levelId={levelId} courseId={courseId} classId={classId} />
         </section>
-      </main>
-    </div>
+      </div>
+    </>
   );
 }

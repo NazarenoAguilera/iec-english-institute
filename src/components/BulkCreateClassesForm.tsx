@@ -57,7 +57,7 @@ export function BulkCreateClassesForm({
         onChange={(e) => setText(e.target.value)}
         rows={5}
         placeholder={"Leccion 3\nLeccion 4 | Pasado simple\nLeccion 5"}
-        className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500"
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
       />
       <div className="flex items-center gap-3">
         <button
@@ -65,7 +65,7 @@ export function BulkCreateClassesForm({
           disabled={isPending}
           className="self-start rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
         >
-          {isPending ? "Creando..." : "Crear clases"}
+          {isPending ? "Creando…" : "Crear clases"}
         </button>
         <button
           type="button"

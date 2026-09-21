@@ -13,8 +13,9 @@ import { deleteStudent } from "@/lib/actions/students";
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
 
-function session(role: "TEACHER" | "STUDENT") {
-  return { user: { id: "u1", role } } as never;
+function loginAs(role: "TEACHER" | "STUDENT" | "ADMIN", isAdmin = false) {
+  authMock.mockResolvedValue({ user: { id: "u1", role } } as never);
+  return { id: "u1", name: "Test", role, isAdmin };
 }
 
 describe("deleteStudent", () => {
@@ -22,31 +23,36 @@ describe("deleteStudent", () => {
     vi.clearAllMocks();
   });
 
-  it("rejects when the caller is not a teacher", async () => {
-    authMock.mockResolvedValue(session("STUDENT"));
+  it("rejects when the caller is not an admin", async () => {
+    const me = loginAs("TEACHER");
+    prismaMock.user.findUnique.mockResolvedValue(me as never);
 
-    await expect(deleteStudent("s1")).rejects.toThrow("Solo un profesor puede realizar esta accion");
+    await expect(deleteStudent("s1")).rejects.toThrow("Solo un administrador puede realizar esta accion");
     expect(prismaMock.user.delete).not.toHaveBeenCalled();
   });
 
   it("rejects deleting a user that is not a student", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
-    prismaMock.user.findUnique.mockResolvedValue({ id: "t2", role: "TEACHER" } as never);
+    const me = loginAs("ADMIN");
+    prismaMock.user.findUnique
+      .mockResolvedValueOnce(me as never)
+      .mockResolvedValueOnce({ id: "t2", role: "TEACHER" } as never);
 
     await expect(deleteStudent("t2")).rejects.toThrow("El alumno no existe");
     expect(prismaMock.user.delete).not.toHaveBeenCalled();
   });
 
   it("rejects when the student does not exist", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
-    prismaMock.user.findUnique.mockResolvedValue(null);
+    const me = loginAs("ADMIN");
+    prismaMock.user.findUnique.mockResolvedValueOnce(me as never).mockResolvedValueOnce(null);
 
     await expect(deleteStudent("missing")).rejects.toThrow("El alumno no existe");
   });
 
   it("deletes the student's comments and account together", async () => {
-    authMock.mockResolvedValue(session("TEACHER"));
-    prismaMock.user.findUnique.mockResolvedValue({ id: "s1", role: "STUDENT" } as never);
+    const me = loginAs("TEACHER", true);
+    prismaMock.user.findUnique
+      .mockResolvedValueOnce(me as never)
+      .mockResolvedValueOnce({ id: "s1", role: "STUDENT" } as never);
     prismaMock.$transaction.mockResolvedValue([] as never);
 
     await deleteStudent("s1");

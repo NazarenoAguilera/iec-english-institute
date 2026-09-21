@@ -5,7 +5,7 @@ import type { PrismaClient } from "@prisma/client";
 vi.mock("@/lib/prisma");
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
-vi.mock("@/lib/actions/notifications", () => ({ notifyRole: vi.fn() }));
+vi.mock("@/lib/notify", () => ({ notifyRole: vi.fn(), notifyUsers: vi.fn() }));
 // content.ts imports this at module scope; without the mock, importing it
 // here would construct a real Supabase client (and its realtime websocket),
 // which is unnecessary for these tests and breaks in some Node/CI runtimes.
@@ -13,20 +13,21 @@ vi.mock("@/lib/supabaseAdmin", () => ({ supabaseAdmin: {}, STORAGE_BUCKET: "test
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { notifyRole } from "@/lib/actions/notifications";
+import { notifyRole } from "@/lib/notify";
 import {
   deleteClass,
   addComment,
   createClassesBulk,
   createLevel,
   deleteLevel,
+  moveLevel,
 } from "@/lib/actions/content";
 
 const prismaMock = prisma as unknown as DeepMockProxy<PrismaClient>;
 const authMock = vi.mocked(auth as unknown as () => Promise<unknown>);
 const notifyRoleMock = vi.mocked(notifyRole);
 
-function session(role: "TEACHER" | "STUDENT", overrides: Record<string, unknown> = {}) {
+function session(role: "TEACHER" | "STUDENT" | "ADMIN", overrides: Record<string, unknown> = {}) {
   return { user: { id: "u1", name: "Usuario Test", role, ...overrides } } as never;
 }
 
@@ -170,14 +171,28 @@ describe("createLevel", () => {
     expect(prismaMock.level.create).not.toHaveBeenCalled();
   });
 
-  it("creates the level at the end of the existing order", async () => {
+  it("creates the level after the current last one, with its kind", async () => {
     authMock.mockResolvedValue(session("TEACHER"));
-    prismaMock.level.count.mockResolvedValue(7);
+    prismaMock.level.aggregate.mockResolvedValue({ _max: { order: 6 } } as never);
     prismaMock.level.create.mockResolvedValue({} as never);
 
-    await createLevel("C2");
+    await createLevel("Conversation", "CONVERSATION");
 
-    expect(prismaMock.level.create).toHaveBeenCalledWith({ data: { name: "C2", order: 7 } });
+    expect(prismaMock.level.create).toHaveBeenCalledWith({
+      data: { name: "Conversation", kind: "CONVERSATION", order: 7 },
+    });
+  });
+
+  it("starts at order 0 when there are no levels yet", async () => {
+    authMock.mockResolvedValue(session("ADMIN"));
+    prismaMock.level.aggregate.mockResolvedValue({ _max: { order: null } } as never);
+    prismaMock.level.create.mockResolvedValue({} as never);
+
+    await createLevel("Beginner");
+
+    expect(prismaMock.level.create).toHaveBeenCalledWith({
+      data: { name: "Beginner", kind: "REGULAR", order: 0 },
+    });
   });
 });
 
@@ -193,12 +208,53 @@ describe("deleteLevel", () => {
     expect(prismaMock.level.delete).not.toHaveBeenCalled();
   });
 
-  it("deletes the level when the caller is a teacher", async () => {
+  it("refuses to delete a level that still has groups", async () => {
     authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.group.count.mockResolvedValue(2);
+
+    await expect(deleteLevel("l1")).rejects.toThrow("tiene grupos asociados");
+    expect(prismaMock.level.delete).not.toHaveBeenCalled();
+  });
+
+  it("deletes the level when the caller is a teacher and it has no groups", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+    prismaMock.group.count.mockResolvedValue(0);
     prismaMock.level.delete.mockResolvedValue({} as never);
 
     await deleteLevel("l1");
 
     expect(prismaMock.level.delete).toHaveBeenCalledWith({ where: { id: "l1" } });
+  });
+});
+
+describe("moveLevel", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    prismaMock.level.findMany.mockResolvedValue([{ id: "a" }, { id: "b" }, { id: "c" }] as never);
+    prismaMock.$transaction.mockResolvedValue([] as never);
+  });
+
+  it("swaps a level with the one above it and rewrites sequential orders", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+
+    await moveLevel("b", "up");
+
+    expect(prismaMock.level.update).toHaveBeenNthCalledWith(1, { where: { id: "b" }, data: { order: 0 } });
+    expect(prismaMock.level.update).toHaveBeenNthCalledWith(2, { where: { id: "a" }, data: { order: 1 } });
+    expect(prismaMock.level.update).toHaveBeenNthCalledWith(3, { where: { id: "c" }, data: { order: 2 } });
+  });
+
+  it("does nothing when moving the first level up", async () => {
+    authMock.mockResolvedValue(session("TEACHER"));
+
+    await moveLevel("a", "up");
+
+    expect(prismaMock.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects students", async () => {
+    authMock.mockResolvedValue(session("STUDENT"));
+
+    await expect(moveLevel("a", "down")).rejects.toThrow("Solo un profesor puede realizar esta accion");
   });
 });

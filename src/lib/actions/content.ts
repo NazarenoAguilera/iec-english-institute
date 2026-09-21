@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AttachmentType, NotificationType, Role } from "@prisma/client";
-import { auth } from "@/auth";
+import { AttachmentType, LevelKind, NotificationType, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { supabaseAdmin, STORAGE_BUCKET } from "@/lib/supabaseAdmin";
 import { toActionError } from "@/lib/actionError";
-import { notifyRole } from "@/lib/actions/notifications";
+import { notifyRole } from "@/lib/notify";
+import { requireStaff, requireUser } from "@/lib/authz";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -61,45 +61,39 @@ function storagePathFromUrl(url: string): string | null {
   return url.slice(index + marker.length);
 }
 
-async function requireTeacher() {
-  const session = await auth();
-  if (!session?.user || session.user.role !== "TEACHER") {
-    throw new Error("Solo un profesor puede realizar esta accion");
-  }
-  return session.user;
-}
-
 async function classTitleOf(classId: string): Promise<string> {
   const cls = await prisma.class.findUnique({ where: { id: classId }, select: { title: true } });
   return cls?.title ?? "una clase";
 }
 
-async function requireUser() {
-  const session = await auth();
-  if (!session?.user) {
-    throw new Error("Necesitas iniciar sesion");
-  }
-  return session.user;
-}
+const levelKindSchema = z.enum(["REGULAR", "CONVERSATION", "LANGUAGE"]);
 
-export async function createLevel(name: string) {
-  await requireTeacher();
+export async function createLevel(name: string, kind: LevelKind = LevelKind.REGULAR) {
+  await requireStaff();
   const cleanName = parseOrThrow(nameSchema, name);
+  const cleanKind = parseOrThrow(levelKindSchema, kind);
 
   try {
-    const count = await prisma.level.count();
+    const last = await prisma.level.aggregate({ _max: { order: true } });
     await prisma.level.create({
-      data: { name: cleanName, order: count },
+      data: { name: cleanName, kind: cleanKind, order: (last._max.order ?? -1) + 1 },
     });
   } catch (err) {
     throw toActionError(err, "createLevel");
   }
 
-  revalidatePath("/lobby");
+  revalidatePath("/lobby", "layout");
 }
 
 export async function deleteLevel(levelId: string) {
-  await requireTeacher();
+  await requireStaff();
+
+  const groupCount = await prisma.group.count({ where: { levelId } });
+  if (groupCount > 0) {
+    throw new Error(
+      "No se puede eliminar el nivel porque tiene grupos asociados. Elimina o cambia de nivel esos grupos primero."
+    );
+  }
 
   try {
     await prisma.level.delete({ where: { id: levelId } });
@@ -107,28 +101,57 @@ export async function deleteLevel(levelId: string) {
     throw toActionError(err, "deleteLevel");
   }
 
-  revalidatePath("/lobby");
+  revalidatePath("/lobby", "layout");
 }
 
-export async function updateLevel(levelId: string, name: string, description: string) {
-  await requireTeacher();
+export async function updateLevel(
+  levelId: string,
+  name: string,
+  description: string,
+  kind?: LevelKind
+) {
+  await requireStaff();
   const cleanName = parseOrThrow(nameSchema, name);
   const cleanDescription = parseOrThrow(optionalTextSchema, description);
+  const cleanKind = kind === undefined ? undefined : parseOrThrow(levelKindSchema, kind);
 
   try {
     await prisma.level.update({
       where: { id: levelId },
-      data: { name: cleanName, description: cleanDescription },
+      data: { name: cleanName, description: cleanDescription, ...(cleanKind && { kind: cleanKind }) },
     });
   } catch (err) {
     throw toActionError(err, "updateLevel");
   }
 
-  revalidatePath("/lobby");
+  revalidatePath("/lobby", "layout");
+}
+
+export async function moveLevel(levelId: string, direction: "up" | "down") {
+  await requireStaff();
+
+  try {
+    const levels = await prisma.level.findMany({
+      orderBy: [{ order: "asc" }, { name: "asc" }],
+      select: { id: true },
+    });
+    const from = levels.findIndex((l) => l.id === levelId);
+    const to = direction === "up" ? from - 1 : from + 1;
+    if (from === -1 || to < 0 || to >= levels.length) return;
+
+    [levels[from], levels[to]] = [levels[to], levels[from]];
+    await prisma.$transaction(
+      levels.map((l, index) => prisma.level.update({ where: { id: l.id }, data: { order: index } }))
+    );
+  } catch (err) {
+    throw toActionError(err, "moveLevel");
+  }
+
+  revalidatePath("/lobby", "layout");
 }
 
 export async function createCourse(levelId: string, title: string) {
-  await requireTeacher();
+  await requireStaff();
   const cleanTitle = parseOrThrow(titleSchema, title);
 
   try {
@@ -144,7 +167,7 @@ export async function createCourse(levelId: string, title: string) {
 }
 
 export async function updateCourse(levelId: string, courseId: string, title: string) {
-  await requireTeacher();
+  await requireStaff();
   const cleanTitle = parseOrThrow(titleSchema, title);
 
   try {
@@ -160,7 +183,7 @@ export async function updateCourse(levelId: string, courseId: string, title: str
 }
 
 export async function deleteCourse(levelId: string, courseId: string) {
-  await requireTeacher();
+  await requireStaff();
 
   try {
     await prisma.course.delete({ where: { id: courseId } });
@@ -177,7 +200,7 @@ export async function createClass(
   title: string,
   description: string
 ) {
-  const teacher = await requireTeacher();
+  const teacher = await requireStaff();
   const cleanTitle = parseOrThrow(titleSchema, title);
   const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
@@ -211,7 +234,7 @@ export async function createClass(
 const MAX_BULK_CLASSES = 50;
 
 export async function createClassesBulk(levelId: string, courseId: string, rawText: string) {
-  const teacher = await requireTeacher();
+  const teacher = await requireStaff();
 
   const lines = rawText
     .split("\n")
@@ -267,7 +290,7 @@ export async function updateClass(
   title: string,
   description: string
 ) {
-  await requireTeacher();
+  await requireStaff();
   const cleanTitle = parseOrThrow(titleSchema, title);
   const cleanDescription = parseOrThrow(optionalTextSchema, description);
 
@@ -285,7 +308,7 @@ export async function updateClass(
 }
 
 export async function deleteClass(levelId: string, courseId: string, classId: string) {
-  await requireTeacher();
+  await requireStaff();
 
   try {
     await prisma.class.delete({ where: { id: classId } });
@@ -302,7 +325,7 @@ export async function addContentBlock(
   classId: string,
   body: string
 ) {
-  await requireTeacher();
+  await requireStaff();
   const cleanBody = parseOrThrow(bodySchema, body);
 
   try {
@@ -331,7 +354,7 @@ export async function updateContentBlock(
   blockId: string,
   body: string
 ) {
-  await requireTeacher();
+  await requireStaff();
   const cleanBody = parseOrThrow(bodySchema, body);
 
   try {
@@ -352,7 +375,7 @@ export async function deleteContentBlock(
   classId: string,
   blockId: string
 ) {
-  await requireTeacher();
+  await requireStaff();
 
   try {
     await prisma.contentBlock.delete({ where: { id: blockId } });
@@ -370,7 +393,7 @@ export async function addAttachmentLink(
   url: string,
   filename: string
 ) {
-  const teacher = await requireTeacher();
+  const teacher = await requireStaff();
   const cleanUrl = parseOrThrow(urlSchema, url);
   const cleanFilename = parseOrThrow(optionalTextSchema, filename);
 
@@ -404,7 +427,7 @@ export async function addAttachmentFile(
   classId: string,
   formData: FormData
 ) {
-  const teacher = await requireTeacher();
+  const teacher = await requireStaff();
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) {
@@ -466,7 +489,7 @@ export async function deleteAttachment(
   classId: string,
   attachmentId: string
 ) {
-  await requireTeacher();
+  await requireStaff();
 
   let attachment;
   try {
@@ -548,7 +571,7 @@ export async function deleteComment(
   classId: string,
   commentId: string
 ) {
-  await requireTeacher();
+  await requireStaff();
 
   try {
     await prisma.comment.delete({ where: { id: commentId } });

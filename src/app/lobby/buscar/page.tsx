@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { AppHeader } from "@/components/AppHeader";
+import { getCurrentUser } from "@/lib/session";
+import { getAllowedLevelIds } from "@/lib/access";
+import { Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Buscar · IEC English Institute" };
 
@@ -13,19 +16,48 @@ function excerpt(text: string, query: string, radius = 70) {
   return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
 }
 
+function ResultLink({
+  href,
+  title,
+  meta,
+  children,
+}: {
+  href: string;
+  title: string;
+  meta: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Link href={href} className="group block">
+      <Card className="!p-4 transition group-hover:shadow-md">
+        <p className="font-medium text-slate-800 group-hover:text-sky-700">{title}</p>
+        <p className="text-xs text-slate-400">{meta}</p>
+        {children}
+      </Card>
+    </Link>
+  );
+}
+
 export default async function SearchPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
   const canSearch = query.length >= 2;
 
+  // Los alumnos inscriptos solo buscan dentro del contenido de sus niveles.
+  const allowed = await getAllowedLevelIds(user);
+  const levelFilter = allowed ? { in: [...allowed] } : undefined;
+
   const [courses, classes, contentBlocks] = canSearch
     ? await Promise.all([
         prisma.course.findMany({
-          where: { title: { contains: query, mode: "insensitive" } },
+          where: { title: { contains: query, mode: "insensitive" }, ...(levelFilter && { levelId: levelFilter }) },
           include: { level: true },
           take: 20,
         }),
@@ -35,12 +67,16 @@ export default async function SearchPage({
               { title: { contains: query, mode: "insensitive" } },
               { description: { contains: query, mode: "insensitive" } },
             ],
+            ...(levelFilter && { course: { levelId: levelFilter } }),
           },
           include: { course: { include: { level: true } } },
           take: 20,
         }),
         prisma.contentBlock.findMany({
-          where: { body: { contains: query, mode: "insensitive" } },
+          where: {
+            body: { contains: query, mode: "insensitive" },
+            ...(levelFilter && { class: { course: { levelId: levelFilter } } }),
+          },
           include: { class: { include: { course: { include: { level: true } } } } },
           take: 30,
         }),
@@ -56,104 +92,75 @@ export default async function SearchPage({
     }
   }
   const contentResults = [...contentByClass.values()];
-
   const totalResults = courses.length + classes.length + contentResults.length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-sky-50">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-        <Link href="/lobby" className="text-sm font-medium text-sky-600 hover:underline">
-          &larr; Volver al lobby
-        </Link>
+    <>
+      <PageHeader title={query ? `Resultados para “${query}”` : "Buscar"} />
 
-        <h1 className="mb-6 mt-2 text-2xl font-semibold text-slate-900">
-          {query ? `Resultados para "${query}"` : "Buscar"}
-        </h1>
+      {!canSearch && (
+        <EmptyState
+          icon="search"
+          title="Escribí al menos 2 caracteres"
+          description="Usá el buscador de arriba para encontrar cursos, clases o contenido."
+        />
+      )}
 
-        {!canSearch && (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-            Escribi al menos 2 caracteres en el buscador de arriba para encontrar cursos,
-            clases o contenido.
-          </p>
-        )}
+      {canSearch && totalResults === 0 && (
+        <EmptyState icon="search" title={`No encontramos nada que coincida con “${query}”`} />
+      )}
 
-        {canSearch && totalResults === 0 && (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center text-sm text-slate-500">
-            No encontramos nada que coincida con &quot;{query}&quot;.
-          </p>
-        )}
+      {courses.length > 0 && (
+        <section className="mb-8">
+          <SectionTitle>Cursos</SectionTitle>
+          <div className="flex flex-col gap-2">
+            {courses.map((course) => (
+              <ResultLink
+                key={course.id}
+                href={`/lobby/${course.levelId}/${course.id}`}
+                title={course.title}
+                meta={course.level.name}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-        {courses.length > 0 && (
-          <section className="mb-8">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-              Cursos
-            </h2>
-            <div className="flex flex-col gap-2">
-              {courses.map((course) => (
-                <Link
-                  key={course.id}
-                  href={`/lobby/${course.levelId}/${course.id}`}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
-                >
-                  <p className="font-medium text-slate-800 hover:text-sky-700">{course.title}</p>
-                  <p className="text-xs text-slate-400">Nivel {course.level.name}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+      {classes.length > 0 && (
+        <section className="mb-8">
+          <SectionTitle>Clases</SectionTitle>
+          <div className="flex flex-col gap-2">
+            {classes.map((cls) => (
+              <ResultLink
+                key={cls.id}
+                href={`/lobby/${cls.course.levelId}/${cls.courseId}/${cls.id}`}
+                title={cls.title}
+                meta={`${cls.course.level.name} · ${cls.course.title}`}
+              >
+                {cls.description && <p className="mt-1 text-sm text-slate-500">{cls.description}</p>}
+              </ResultLink>
+            ))}
+          </div>
+        </section>
+      )}
 
-        {classes.length > 0 && (
-          <section className="mb-8">
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-              Clases
-            </h2>
-            <div className="flex flex-col gap-2">
-              {classes.map((cls) => (
-                <Link
-                  key={cls.id}
-                  href={`/lobby/${cls.course.levelId}/${cls.courseId}/${cls.id}`}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
-                >
-                  <p className="font-medium text-slate-800 hover:text-sky-700">{cls.title}</p>
-                  <p className="text-xs text-slate-400">
-                    Nivel {cls.course.level.name} &middot; {cls.course.title}
-                  </p>
-                  {cls.description && (
-                    <p className="mt-1 text-sm text-slate-500">{cls.description}</p>
-                  )}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {contentResults.length > 0 && (
-          <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">
-              Contenido dentro de clases
-            </h2>
-            <div className="flex flex-col gap-2">
-              {contentResults.map((block) => (
-                <Link
-                  key={block.id}
-                  href={`/lobby/${block.class.course.levelId}/${block.class.courseId}/${block.classId}`}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
-                >
-                  <p className="font-medium text-slate-800 hover:text-sky-700">
-                    {block.class.title}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    Nivel {block.class.course.level.name} &middot; {block.class.course.title}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-500">{excerpt(block.body, query)}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
+      {contentResults.length > 0 && (
+        <section>
+          <SectionTitle>Contenido dentro de clases</SectionTitle>
+          <div className="flex flex-col gap-2">
+            {contentResults.map((block) => (
+              <ResultLink
+                key={block.id}
+                href={`/lobby/${block.class.course.levelId}/${block.class.courseId}/${block.classId}`}
+                title={block.class.title}
+                meta={`${block.class.course.level.name} · ${block.class.course.title}`}
+              >
+                <p className="mt-1 text-sm text-slate-500">{excerpt(block.body, query)}</p>
+              </ResultLink>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }

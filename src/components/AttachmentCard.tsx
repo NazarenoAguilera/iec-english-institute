@@ -45,7 +45,7 @@ export function AttachmentCard({
         {isTeacher && (
           <DeleteButton
             action={deleteAttachment.bind(null, levelId, courseId, classId, attachment.id)}
-            confirmMessage="¿Eliminar este material adjunto? Esta accion no se puede deshacer."
+            confirmMessage="¿Eliminar este material adjunto? Esta acción no se puede deshacer."
           />
         )}
       </div>

@@ -46,7 +46,7 @@ export function CommentRow({
       {isTeacher && (
         <DeleteButton
           action={deleteComment.bind(null, levelId, courseId, classId, comment.id)}
-          confirmMessage="¿Eliminar este comentario? Esta accion no se puede deshacer."
+          confirmMessage="¿Eliminar este comentario? Esta acción no se puede deshacer."
         />
       )}
     </div>
