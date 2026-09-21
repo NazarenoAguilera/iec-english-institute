@@ -9,6 +9,7 @@ const empty: SetupCounts = {
   groupsWithoutTeacher: 0,
   activeStudents: 0,
   customTemplates: 0,
+  hasContact: false,
 };
 
 const ready: SetupCounts = {
@@ -19,6 +20,7 @@ const ready: SetupCounts = {
   groupsWithoutTeacher: 0,
   activeStudents: 60,
   customTemplates: 0,
+  hasContact: false,
 };
 
 describe("buildSetupSteps", () => {

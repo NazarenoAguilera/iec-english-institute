@@ -10,6 +10,8 @@ import { GroupCard } from "@/components/GroupCard";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { SetupChecklist } from "@/components/SetupChecklist";
 import { buildSetupSteps, setupPending } from "@/lib/setup";
+import { hasContact } from "@/lib/contact";
+import { getContactInfo } from "@/lib/siteSettings";
 import { Icon } from "@/components/Icon";
 import { Card, EmptyState, SectionTitle, StatCard, buttonClass } from "@/components/ui";
 
@@ -161,7 +163,7 @@ async function StudentHome({ user }: { user: CurrentUser }) {
 }
 
 async function loadSetupSteps(year: number) {
-  const [academicYear, nonClassDays, groups, groupsWithoutTeacher, activeStudents, customTemplates] =
+  const [academicYear, nonClassDays, groups, groupsWithoutTeacher, activeStudents, customTemplates, contact] =
     await Promise.all([
       prisma.academicYear.findUnique({ where: { year }, select: { id: true } }),
       prisma.calendarEvent.count({
@@ -176,6 +178,7 @@ async function loadSetupSteps(year: number) {
         where: { enrollments: { some: { status: EnrollmentStatus.ACTIVE, group: { year } } } },
       }),
       prisma.messageTemplate.count(),
+      getContactInfo(),
     ]);
 
   return buildSetupSteps({
@@ -186,6 +189,7 @@ async function loadSetupSteps(year: number) {
     groupsWithoutTeacher,
     activeStudents,
     customTemplates,
+    hasContact: hasContact(contact),
   });
 }
 

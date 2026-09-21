@@ -6,6 +6,7 @@ export type SetupCounts = {
   groupsWithoutTeacher: number;
   activeStudents: number;
   customTemplates: number;
+  hasContact: boolean;
 };
 
 export type SetupStep = {
@@ -70,6 +71,16 @@ export function buildSetupSteps(c: SetupCounts): SetupStep[] {
           : "Se usan los textos por defecto hasta que los edites.",
       href: "/lobby/administracion/avisos",
       done: c.customTemplates > 0,
+      optional: true,
+    },
+    {
+      key: "contact",
+      title: "Cargar los datos de contacto del instituto",
+      detail: c.hasContact
+        ? "Ya se muestran en el pie de página."
+        : "Dirección, teléfono y email para el pie de página. Mientras tanto no se muestra nada.",
+      href: "/lobby/administracion/contacto",
+      done: c.hasContact,
       optional: true,
     },
   ];

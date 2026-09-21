@@ -343,3 +343,10 @@ model Comment {
   body      String
   createdAt DateTime @default(now())
 }
+
+/// Datos editables por la administración (por ahora, los de contacto del pie de página).
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

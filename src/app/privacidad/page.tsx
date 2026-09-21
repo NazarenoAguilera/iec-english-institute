@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Logo } from "@/components/Logo";
 import { InstituteFooter } from "@/components/InstituteFooter";
+import { ContactDetails } from "@/components/ContactDetails";
+import { hasContact } from "@/lib/contact";
+import { getContactInfo } from "@/lib/siteSettings";
 
 export const metadata: Metadata = {
   title: "Politica de privacidad · IEC English Institute",
@@ -16,7 +19,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const contact = await getContactInfo();
+
   return (
     <div className="flex min-h-screen flex-col bg-sky-50">
       <header className="border-b border-slate-200 bg-white">
@@ -103,7 +108,7 @@ export default function PrivacyPage() {
             El instituto acepta alumnos menores de edad. Si sos menor de edad, te pedimos que te
             registres con el conocimiento y la supervision de un padre, madre o tutor, quien
             puede en cualquier momento pedirnos ver, corregir o eliminar los datos de esa cuenta
-            escribiendonos a los datos de contacto al pie de esta pagina.
+            comunicandose con el instituto (ver seccion 8, Contacto).
           </p>
           <p>
             No pedimos ni almacenamos datos que no sean necesarios para dar la clase (por
@@ -126,7 +131,7 @@ export default function PrivacyPage() {
           <p>
             Podes pedirnos en cualquier momento acceder a tus datos, corregirlos, o eliminar tu
             cuenta y todo lo asociado a ella (comentarios, progreso, archivos que hayas subido).
-            Para eso, escribinos a los datos de contacto que figuran al pie de esta pagina.
+            Para eso, comunicate con el instituto (ver seccion 8, Contacto).
           </p>
         </Section>
 
@@ -139,9 +144,15 @@ export default function PrivacyPage() {
 
         <Section title="8. Contacto">
           <p>
-            Para cualquier consulta sobre tus datos o esta politica, escribinos a los datos de
-            contacto del pie de esta pagina.
+            {hasContact(contact)
+              ? "Para cualquier consulta sobre tus datos o esta politica, comunicate con el instituto:"
+              : "Para cualquier consulta sobre tus datos o esta politica, comunicate con el instituto a traves de tu profesor/a o de la administracion."}
           </p>
+          {hasContact(contact) && (
+            <div className="mt-2">
+              <ContactDetails info={contact} />
+            </div>
+          )}
         </Section>
       </main>
 

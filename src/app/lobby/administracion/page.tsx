@@ -23,6 +23,12 @@ const SECTIONS: { href: string; title: string; description: string; icon: IconNa
     icon: "card",
   },
   {
+    href: "/lobby/administracion/contacto",
+    title: "Datos de contacto",
+    description: "Dirección, teléfono y email que se muestran en el pie de página.",
+    icon: "mapPin",
+  },
+  {
     href: "/lobby/administracion/exportar",
     title: "Exportar datos",
     description: "Descargá en Excel la asistencia y las notas de todos los grupos, como copia de respaldo.",
