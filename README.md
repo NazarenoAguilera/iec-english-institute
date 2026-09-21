@@ -1,11 +1,37 @@
 # IEC English Institute
 
-Plataforma de clases para el IEC English Institute: niveles, cursos, clases con
-contenido y material adjunto, progreso de alumnos, comentarios, notificaciones,
-búsqueda y matrículas de acceso.
+Plataforma del IEC English Institute para alumnos, profesores y administración:
+contenido de cada nivel (cursos, clases, material adjunto, comentarios), grupos con
+lista de alumnos, asistencia, notas, calendario con fechas importantes y avisos
+automáticos dentro de la plataforma.
 
 Construida con Next.js (App Router), Prisma + PostgreSQL (Supabase), Auth.js
 (login por email/contraseña) y Resend (emails de recuperación de contraseña).
+
+## Qué hace
+
+- **Roles:** alumno, profesor/a y administración. La administración puede ser un
+  rol propio (`ADMIN`) o una cuenta de profesor con permisos de administración
+  (`isAdmin`). Cada profesor edita solo sus grupos; la administración ve y edita todo.
+- **Grupos:** cada división (por ejemplo "1st Year A") tiene nivel, días, horario,
+  aula y profesor. La lista de alumnos se carga a mano o pegando "Apellido, Nombre"
+  desde una planilla. Un alumno cursa un solo nivel de inglés, más Conversation
+  y/o otros idiomas. Los alumnos que dejan de cursar quedan de baja (no se borran).
+- **Acceso al contenido:** un alumno inscripto abre el contenido completo de sus
+  niveles; los demás los ve bloqueados. Sin inscripción ve todo (transición).
+- **Asistencia:** grilla mensual por grupo, armada con los días de cursada menos
+  feriados y recesos. Avisa al alumno y al profesor con 4 faltas seguidas o 5 en el
+  mes (una vez por mes, hasta 3 veces; los avisos duran 3 días) y le recuerda al
+  profesor que cargue asistencia si pasan más de 2 semanas hábiles.
+- **Notas:** planilla anual con el mismo formato que la del instituto (E/O/A/TP por
+  módulo, parcial, final, conferencias y lecturas). Notas de 0 o de 1 a 10 con un
+  decimal, se aprueba con 7, los recuperatorios reemplazan la nota. Cada alumno ve
+  solo las suyas.
+- **Calendario:** eventos para todo el instituto, un nivel o un grupo (los de nivel
+  pueden seguir los días de cursada de cada grupo). Avisa al cargarse y el día antes.
+- **Avisos de pago:** recordatorio de la cuota (días 1 y 7, de marzo a diciembre) y
+  del derecho de examen (día 1, de septiembre a diciembre), con textos editables.
+  Son solo avisos, la plataforma no cobra.
 
 ## Desarrollo local
 
@@ -41,10 +67,41 @@ automáticamente. El build corre `prisma migrate deploy` antes de compilar, así
 que las migraciones pendientes se aplican solas en cada deploy — no hace falta
 correrlas a mano.
 
+Las migraciones que crean tablas también activan Row Level Security en ellas
+(sin políticas): la app entra con el rol dueño de las tablas, que la ignora, y
+así no quedan expuestas por la API pública de Supabase.
+
+### Tarea diaria (cron)
+
+`vercel.json` programa `/api/cron/daily` todos los días a las 15:00 UTC (12:00 en
+Argentina). Esa ruta manda los recordatorios (fechas importantes, asistencia
+atrasada, cuota y derecho de examen) y limpia avisos vencidos. Está protegida con
+la variable `CRON_SECRET`, que Vercel envía como `Authorization: Bearer`. Sin esa
+variable la ruta responde 503.
+
+Para probarla en local:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily
+```
+
+### Primer administrador
+
+La primera cuenta con permisos de administración se marca a mano en Supabase
+(SQL Editor):
+
+```sql
+update "User" set "isAdmin" = true where email = 'correo-de-la-cuenta@ejemplo.com';
+```
+
+Desde ahí, la administración da o quita permisos en Administración → Cuentas y
+genera matrículas de profesor o de administrador en Administración → Matrículas.
+
 ## Estructura
 
-- `src/app` — rutas (App Router).
-- `src/lib/actions` — server actions, organizadas por dominio (contenido,
-  matrículas, alumnos, registro, recuperación de contraseña, notificaciones).
+- `src/app/lobby` — la plataforma (contenido, grupos, calendario, administración).
+- `src/lib/actions` — server actions por dominio (contenido, grupos, asistencia,
+  notas, eventos, matrículas, cuentas, avisos).
+- `src/lib/attendance`, `src/lib/jobs` — reglas de asistencia y tareas del cron.
 - `src/components` — componentes de UI.
 - `prisma/schema.prisma` — modelo de datos.

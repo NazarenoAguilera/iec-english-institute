@@ -54,6 +54,10 @@ export default function PrivacyPage() {
               Tu progreso en las clases (que clases completaste), los comentarios que escribis, y
               el material que subis o que un profesor sube para vos (archivos, links).
             </li>
+            <li>
+              Tu asistencia (los dias que faltaste a clase) y tus notas. Las carga tu profesor y las ven
+              unicamente vos, tu profesor y la administracion del instituto: ningun otro alumno puede verlas.
+            </li>
           </ul>
         </Section>
 
@@ -62,7 +66,9 @@ export default function PrivacyPage() {
             Unicamente para operar la plataforma: darte acceso a tus clases, mostrarte tu
             progreso, permitir que profesores y alumnos se comuniquen por comentarios, y
             avisarte (notificaciones dentro de la plataforma, o por email si activaste la
-            recuperacion de contraseña) sobre contenido nuevo o respuestas a tus comentarios.
+            recuperacion de contraseña) sobre contenido nuevo, respuestas a tus comentarios, fechas de
+            examenes y trabajos practicos, inasistencias reiteradas y recordatorios del pago de la cuota
+            y del derecho de examen. Estos ultimos son solo avisos: la plataforma no procesa ni registra pagos.
           </p>
           <p>No vendemos ni compartimos tus datos con fines publicitarios ni de marketing.</p>
         </Section>

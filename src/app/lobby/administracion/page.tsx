@@ -17,6 +17,12 @@ const SECTIONS: { href: string; title: string; description: string; icon: IconNa
     icon: "clock",
   },
   {
+    href: "/lobby/administracion/avisos",
+    title: "Avisos de pago",
+    description: "Editá los recordatorios de cuota y de derecho de examen que reciben los alumnos.",
+    icon: "card",
+  },
+  {
     href: "/lobby/administracion/matriculas",
     title: "Matrículas del equipo",
     description: "Generá los códigos con los que se registran nuevos profesores y administradores.",

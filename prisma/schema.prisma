@@ -40,6 +40,8 @@ enum NotificationType {
   EVENT_REMINDER
   ABSENCE_ALERT
   ATTENDANCE_REMINDER
+  FEE_REMINDER
+  EXAM_FEE_REMINDER
 }
 
 enum AlertReason {
@@ -208,6 +210,17 @@ model Absence {
 
   @@unique([sessionId, enrollmentId])
   @@index([enrollmentId])
+}
+
+model MessageTemplate {
+  key       String   @id
+  body      String
+  updatedAt DateTime @updatedAt
+}
+
+model NoticeLog {
+  key       String   @id
+  createdAt DateTime @default(now())
 }
 
 model Grade {

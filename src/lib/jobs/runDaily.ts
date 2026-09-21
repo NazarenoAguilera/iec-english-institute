@@ -2,6 +2,7 @@ import { todayArgentina } from "@/lib/dates";
 import { cleanUpNotifications } from "@/lib/jobs/cleanup";
 import { sendAttendanceReminders } from "@/lib/jobs/attendanceReminders";
 import { sendEventReminders } from "@/lib/jobs/eventReminders";
+import { sendFeeReminders } from "@/lib/jobs/feeReminders";
 
 type JobResult = { ok: true; count: number } | { ok: false; error: string };
 
@@ -22,6 +23,7 @@ export async function runDailyJobs(now: Date = new Date()) {
     date: today.toISOString().slice(0, 10),
     eventReminders: await run("eventReminders", () => sendEventReminders(today)),
     attendanceReminders: await run("attendanceReminders", () => sendAttendanceReminders(now)),
+    feeReminders: await run("feeReminders", () => sendFeeReminders(now)),
     notificationCleanup: await run("notificationCleanup", () => cleanUpNotifications(now)),
   };
 }

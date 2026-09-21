@@ -29,6 +29,7 @@ export function buildNav(user: Actor): NavSection[] {
       items: [
         { href: "/lobby/administracion", label: "Panel", icon: "shield", exact: true },
         { href: "/lobby/administracion/calendario", label: "Calendario lectivo", icon: "clock" },
+        { href: "/lobby/administracion/avisos", label: "Avisos de pago", icon: "card" },
         { href: "/lobby/administracion/matriculas", label: "Matrículas", icon: "key" },
         { href: "/lobby/administracion/cuentas", label: "Cuentas", icon: "users" },
       ],
