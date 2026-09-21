@@ -176,6 +176,7 @@ model Enrollment {
 
   absences      Absence[]
   absenceAlerts AbsenceAlert[]
+  grades        Grade[]
 
   @@unique([groupId, studentId])
   @@index([studentId])
@@ -207,6 +208,19 @@ model Absence {
 
   @@unique([sessionId, enrollmentId])
   @@index([enrollmentId])
+}
+
+model Grade {
+  id           String     @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  key          String
+  value        Int
+  retaken      Boolean    @default(false)
+  updatedById  String?
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([enrollmentId, key])
 }
 
 model AbsenceAlert {

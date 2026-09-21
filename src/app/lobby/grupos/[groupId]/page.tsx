@@ -11,6 +11,7 @@ import { GroupActions } from "@/components/GroupActions";
 import { RosterTable, type RosterRow } from "@/components/RosterTable";
 import { AddStudentPanel } from "@/components/AddStudentPanel";
 import { MyAttendance } from "@/components/MyAttendance";
+import { MyGrades } from "@/components/MyGrades";
 import { LEVEL_KIND_LABEL } from "@/components/GroupCard";
 import { Badge, Card, EmptyState, PageHeader, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -179,6 +180,7 @@ export default async function GroupPage({ params }: { params: Promise<{ groupId:
               <p className="text-sm text-slate-600">Tu inscripción a este curso figura como baja.</p>
             </Card>
           )}
+          {ownEnrollment && <MyGrades enrollmentId={ownEnrollment.id} />}
           {ownEnrollment && <MyAttendance enrollmentId={ownEnrollment.id} />}
         </div>
       )}
