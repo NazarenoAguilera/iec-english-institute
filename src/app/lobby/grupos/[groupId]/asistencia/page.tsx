@@ -18,7 +18,7 @@ import { classDatesInMonth, closedDaySet } from "@/lib/attendance/schedule";
 import { GroupTabs } from "@/components/GroupTabs";
 import { AttendanceGrid, type AttendanceColumn, type AttendanceRow } from "@/components/AttendanceGrid";
 import { Icon } from "@/components/Icon";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Asistencia · IEC English Institute" };
 
@@ -131,6 +131,12 @@ export default async function AttendancePage({
         eyebrow="Asistencia"
         title={group.name}
         description="Marcá las faltas de cada clase. Todos son presentes hasta que marques lo contrario."
+        actions={
+          <a href={`/lobby/grupos/${groupId}/exportar/asistencia`} className={buttonClass("secondary")}>
+            <Icon name="download" className="h-4 w-4" />
+            Descargar Excel
+          </a>
+        }
       />
 
       <GroupTabs groupId={groupId} active="asistencia" isStaff />

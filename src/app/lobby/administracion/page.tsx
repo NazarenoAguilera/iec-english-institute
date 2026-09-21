@@ -23,6 +23,12 @@ const SECTIONS: { href: string; title: string; description: string; icon: IconNa
     icon: "card",
   },
   {
+    href: "/lobby/administracion/exportar",
+    title: "Exportar datos",
+    description: "Descargá en Excel la asistencia y las notas de todos los grupos, como copia de respaldo.",
+    icon: "download",
+  },
+  {
     href: "/lobby/administracion/matriculas",
     title: "Matrículas del equipo",
     description: "Generá los códigos con los que se registran nuevos profesores y administradores.",

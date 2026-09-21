@@ -7,7 +7,8 @@ import { compareByLastName, listName } from "@/lib/names";
 import { formatGrade, periodForMonth } from "@/lib/grading";
 import { GroupTabs } from "@/components/GroupTabs";
 import { GradesGrid, type CellValue, type GradeRow } from "@/components/GradesGrid";
-import { PageHeader } from "@/components/ui";
+import { Icon } from "@/components/Icon";
+import { PageHeader, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Notas · IEC English Institute" };
 
@@ -31,7 +32,7 @@ export default async function GradesPage({ params }: { params: Promise<{ groupId
   if (!group) notFound();
   if (!isAdmin(user) && group.teacherId !== user.id) notFound();
 
-  const year = new Date().getUTCFullYear();
+  const year = group.year;
   const absences = await prisma.absence.findMany({
     where: {
       enrollment: { groupId },
@@ -70,6 +71,12 @@ export default async function GradesPage({ params }: { params: Promise<{ groupId
         eyebrow="Notas"
         title={group.name}
         description="Planilla del año: evaluación escrita, oral, audición y trabajo práctico de cada mes, el parcial, el final y las notas especiales."
+        actions={
+          <a href={`/lobby/grupos/${groupId}/exportar/notas`} className={buttonClass("secondary")}>
+            <Icon name="download" className="h-4 w-4" />
+            Descargar Excel
+          </a>
+        }
       />
 
       <GroupTabs groupId={groupId} active="notas" isStaff />
