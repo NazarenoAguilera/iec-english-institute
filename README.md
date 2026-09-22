@@ -133,6 +133,19 @@ Un test falla si el PDF de `public/guias/` quedó desactualizado respecto del te
 En los textos, `**así**` marca una negrita; no usar flechas ni símbolos que la
 fuente estándar del PDF no tenga (`assertPdfSafe` lo verifica).
 
+### Operación: respaldos, carga y puesta en marcha
+
+Herramientas para operar la plataforma; cada una tiene su guía en `docs/`.
+
+- **Respaldos** (`npm run backup`, `npm run restore`): copia de todas las tablas y de los
+  archivos de las clases, y su restauración sobre una base vacía. Solo lectura al respaldar;
+  al restaurar se niega a pisar datos. Ver [docs/respaldos.md](docs/respaldos.md).
+- **Prueba de carga** (`npm run loadtest:seed`, `loadtest:run`, `loadtest:clean`): usuarios
+  virtuales que navegan el sitio compilado, solo contra `localhost` y la base de desarrollo.
+  Resultados y cómo repetirla en [docs/prueba-de-carga.md](docs/prueba-de-carga.md).
+- **Puesta en marcha**: qué cuentas de prueba borrar, cómo crear a los administradores reales y en
+  qué orden cargar grupos y alumnos, en [docs/puesta-en-marcha.md](docs/puesta-en-marcha.md).
+
 ## Estructura
 
 - `src/app/lobby` — la plataforma (contenido, grupos, calendario, administración).

@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# respaldos de la base y los archivos (datos personales)
+/backups/

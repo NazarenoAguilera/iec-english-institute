@@ -8,6 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "guide:pdf": "tsx scripts/build-guide-pdf.ts",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts",
+    "loadtest:seed": "tsx scripts/loadtest/seed.ts",
+    "loadtest:clean": "tsx scripts/loadtest/seed.ts --limpiar",
+    "loadtest:run": "tsx scripts/loadtest/run.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "postinstall": "prisma generate"
