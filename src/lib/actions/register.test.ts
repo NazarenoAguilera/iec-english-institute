@@ -90,6 +90,31 @@ describe("registerUser", () => {
     expect(result).toEqual({ success: false, error: "Numero de matricula no reconocido" });
   });
 
+  it("finds the matricula even if it is typed in lowercase, with spaces or with I instead of 1", async () => {
+    prismaMock.user.findUnique.mockResolvedValue(null);
+    prismaMock.validMatricula.findUnique.mockResolvedValue({
+      id: "m1",
+      code: "PROF-7K2QM9X1",
+      usedByUserId: null,
+      role: "TEACHER",
+    } as never);
+    prismaMock.$transaction.mockImplementation((cb) =>
+      (cb as (tx: typeof prismaMock) => unknown)(prismaMock) as never
+    );
+    prismaMock.user.create.mockResolvedValue({ id: "t1" } as never);
+    prismaMock.validMatricula.updateMany.mockResolvedValue({ count: 1 });
+
+    const result = await registerUser(teacherFormData({ matricula: "  prof-7k2q-m9xI " }));
+
+    expect(result).toEqual({ success: true });
+    expect(prismaMock.validMatricula.findUnique).toHaveBeenCalledWith({
+      where: { code: "PROF-7K2QM9X1" },
+    });
+    expect(prismaMock.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ matriculaUsed: "PROF-7K2QM9X1" }) })
+    );
+  });
+
   it("rejects a teacher signup when the matricula was already used", async () => {
     prismaMock.user.findUnique.mockResolvedValue(null);
     prismaMock.validMatricula.findUnique.mockResolvedValue({
