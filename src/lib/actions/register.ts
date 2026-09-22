@@ -6,6 +6,7 @@ import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
 import { fullName } from "@/lib/names";
+import { normalizeMatriculaCode } from "@/lib/matriculaCode";
 
 const baseFields = {
   firstName: z.string().trim().min(1, "El nombre es obligatorio").max(100),
@@ -22,7 +23,8 @@ const studentSchema = z.object({
 const staffSchema = z.object({
   ...baseFields,
   role: z.literal("TEACHER"),
-  matricula: z.string().min(1, "Ingresa tu numero de matricula"),
+  // Se acepta como lo escriba la persona (minusculas, espacios, I por 1): se compara ya normalizado.
+  matricula: z.string().min(1, "Ingresa tu numero de matricula").transform(normalizeMatriculaCode),
 });
 
 export type RegisterResult = { success: true } | { success: false; error: string };

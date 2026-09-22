@@ -5,30 +5,11 @@ import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { toActionError } from "@/lib/actionError";
 import { requireAdmin } from "@/lib/authz";
+import { MATRICULA_PREFIX, generateMatriculaCode } from "@/lib/matriculaCode";
 
 const PATH = "/lobby/administracion/matriculas";
 
 type MatriculaRole = typeof Role.TEACHER | typeof Role.ADMIN;
-
-const PREFIX: Record<MatriculaRole, string> = {
-  TEACHER: "PROF-",
-  ADMIN: "ADM-",
-};
-
-async function nextMatriculaCode(role: MatriculaRole): Promise<string> {
-  const prefix = PREFIX[role];
-  const codes = await prisma.validMatricula.findMany({
-    where: { code: { startsWith: prefix } },
-    select: { code: true },
-  });
-
-  const numbers = codes
-    .map((m) => parseInt(m.code.replace(prefix, ""), 10))
-    .filter((n) => !Number.isNaN(n));
-
-  const next = numbers.length > 0 ? Math.max(...numbers) + 1 : 1;
-  return `${prefix}${String(next).padStart(4, "0")}`;
-}
 
 export async function createMatricula(role: MatriculaRole = Role.TEACHER): Promise<string> {
   await requireAdmin();
@@ -36,9 +17,11 @@ export async function createMatricula(role: MatriculaRole = Role.TEACHER): Promi
     throw new Error("Tipo de matricula invalido");
   }
 
-  let code = await nextMatriculaCode(role);
+  const prefix = role === Role.ADMIN ? MATRICULA_PREFIX.ADMIN : MATRICULA_PREFIX.TEACHER;
+  let code = generateMatriculaCode(prefix);
 
   try {
+    // Repetir un código al azar es practicamente imposible, pero si pasara se genera otro.
     for (let attempt = 0; ; attempt++) {
       try {
         await prisma.validMatricula.create({ data: { code, role } });
@@ -47,7 +30,7 @@ export async function createMatricula(role: MatriculaRole = Role.TEACHER): Promi
         const isDuplicateCode =
           err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
         if (isDuplicateCode && attempt < 2) {
-          code = await nextMatriculaCode(role);
+          code = generateMatriculaCode(prefix);
           continue;
         }
         throw err;

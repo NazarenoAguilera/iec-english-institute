@@ -46,22 +46,28 @@ Las cuentas de prueba de este proyecto suelen terminar en `@iec.dev`, `@test.com
 lista completa** y anotá cuáles son de prueba y cuáles reales. Las columnas *clases / comentarios / adjuntos* dicen
 si esa cuenta creó contenido (eso hay que traspasarlo antes de borrarla, ver 1.3).
 
-### 1.2 Matrículas sueltas (¡importante!)
+### 1.2 Matrículas viejas sueltas (¡importante!)
 
-Las matrículas del equipo son correlativas y fáciles de adivinar (`PROF-0001`, `PROF-0002`, `ADM-0001`…). Como el
-registro es público, **una matrícula sin usar es una puerta abierta**: cualquiera que pruebe `PROF-0002` puede crear una
-cuenta de profesor y ver datos de los alumnos. Regla: generarlas solo cuando la persona está por registrarse, y no
-dejar ninguna sin usar.
+Las matrículas nuevas son aleatorias (`PROF-7K2Q-M9XT`) y no se pueden adivinar. Pero **las viejas eran correlativas**
+(`PROF-0001`, `PROF-0002`, `ADM-0001`…) y, como el registro es público, cualquiera que pruebe `PROF-0002` y acierte una
+sin usar puede crearse una cuenta de profesor y ver datos de los alumnos. Si quedó alguna de esas en producción, hay que
+borrarla.
 
 ```sql
 SELECT code, role FROM "ValidMatricula" WHERE "usedByUserId" IS NULL ORDER BY code;
 ```
 
-Si aparece alguna (por ejemplo `PROF-0001` a `PROF-0003`, que crea el `seed` del proyecto), borrarlas todas con esto (si querés conservar alguna, borrá solo esa desde **Administración → Matrículas**):
+Las que tengan formato correlativo (`PROF-` o `ADM-` seguido de cuatro dígitos) se borran así:
 
 ```sql
-DELETE FROM "ValidMatricula" WHERE "usedByUserId" IS NULL;
+DELETE FROM "ValidMatricula"
+WHERE "usedByUserId" IS NULL AND code ~ '^(PROF|ADM)-[0-9]{4}$';
 ```
+
+Las ya usadas no se tocan: la cuenta existe y el código no sirve dos veces.
+
+Regla de acá en adelante: generar una matrícula solo cuando la persona está por registrarse, y no dejar ninguna sin usar
+más tiempo del necesario.
 
 ### 1.3 Borrar una cuenta de prueba del equipo (profesor/a o administrador/a)
 
@@ -122,13 +128,16 @@ que se registre en `/register` → pestaña **Soy del equipo**. Cada código sir
 -- Para una cuenta de solo administración:
 INSERT INTO "ValidMatricula" (id, code, role)
 VALUES (gen_random_uuid()::text,
-        'ADMIN-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 12)),
+        'ADM-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 12)),
         'ADMIN')
 RETURNING code;
 ```
 
+Copiá el código que devuelve: es el que se usa una vez en `/register`. Desde ahí, las demás matrículas se generan
+desde la web.
+
 Para la directora (profesor/a **y** administradora): generar una matrícula de profesor/a cambiando `'ADMIN'` por
-`'TEACHER'` (y el prefijo `'ADMIN-'` por `'PROF-'`), registrarse con ella y después darle el permiso:
+`'TEACHER'` (y el prefijo `'ADM-'` por `'PROF-'`), registrarse con ella y después darle el permiso:
 
 ```sql
 UPDATE "User" SET "isAdmin" = true WHERE email = 'email.de.la.directora@ejemplo.com';
