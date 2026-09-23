@@ -161,6 +161,9 @@ Herramientas para operar la plataforma; cada una tiene su guía en `docs/`.
   Resultados y cómo repetirla en [docs/prueba-de-carga.md](docs/prueba-de-carga.md).
 - **Puesta en marcha**: qué cuentas de prueba borrar, cómo crear a los administradores reales y en
   qué orden cargar grupos y alumnos, en [docs/puesta-en-marcha.md](docs/puesta-en-marcha.md).
+- **Relevamiento**: las decisiones que dependen del instituto (registro abierto o por invitación,
+  acceso al contenido, archivos públicos o privados, dominio y correo), en
+  [docs/relevamiento-instituto.md](docs/relevamiento-instituto.md).
 
 ## Estructura
 
