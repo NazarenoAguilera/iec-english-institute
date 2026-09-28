@@ -14,6 +14,7 @@ import {
   type GradeKind,
 } from "@/lib/grading";
 import { buttonClass } from "@/components/ui";
+import { directionForKey, nextFocusableCell } from "@/lib/gridNavigation";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 
 export type GradeRow = { enrollmentId: string; name: string; dropped: boolean };
@@ -37,6 +38,12 @@ const PERIOD_COLUMNS = PERIODS.map((period) => ({
 const SPECIAL_SHORT: Record<string, string> = { CONF1: "Conf. 1", CONF2: "Conf. 2", LEC1: "Lect. 1", LEC2: "Lect. 2" };
 
 const SPECIAL_COLUMNS: Column[] = SPECIALS.map((s) => ({ key: s.key, short: SPECIAL_SHORT[s.key], title: s.label }));
+
+/** Las columnas en el mismo orden en que se dibujan, para que las flechas laterales sigan lo que se ve. */
+const COLUMN_KEYS: string[] = [
+  ...PERIOD_COLUMNS.flatMap((period) => period.columns.map((column) => column.key)),
+  ...SPECIAL_COLUMNS.map((column) => column.key),
+];
 
 export function GradesGrid({
   groupId,
@@ -65,15 +72,27 @@ export function GradesGrid({
     setDirty((prev) => new Set(prev).add(id));
   }
 
-  function focusNeighbor(enrollmentId: string, key: string, delta: number) {
-    const index = rows.findIndex((r) => r.enrollmentId === enrollmentId);
-    for (let i = index + delta; i >= 0 && i < rows.length; i += delta) {
-      if (rows[i].dropped) continue;
-      const next = document.querySelector<HTMLInputElement>(`[data-cell="${cellId(rows[i].enrollmentId, key)}"]`);
-      next?.focus();
-      next?.select();
-      return;
-    }
+  /** Mueve el foco con las flechas. Devuelve si encontró una celda, para no comerse la tecla al llegar al borde. */
+  function moveFocus(enrollmentId: string, key: string, direction: ReturnType<typeof directionForKey>) {
+    if (!direction) return false;
+
+    const target = nextFocusableCell({
+      direction,
+      rowIndex: rows.findIndex((r) => r.enrollmentId === enrollmentId),
+      columnIndex: COLUMN_KEYS.indexOf(key),
+      rowCount: rows.length,
+      columnCount: COLUMN_KEYS.length,
+      canFocus: (rowIndex) => !rows[rowIndex].dropped,
+    });
+    if (!target) return false;
+
+    const id = cellId(rows[target.rowIndex].enrollmentId, COLUMN_KEYS[target.columnIndex]);
+    const next = document.querySelector<HTMLInputElement>(`[data-cell="${id}"]`);
+    if (!next) return false;
+
+    next.focus();
+    next.select();
+    return true;
   }
 
   function handleSave() {
@@ -127,13 +146,25 @@ export function GradesGrid({
             aria-invalid={invalid}
             onChange={(e) => update(id, { value: normalizeGradeInput(e.target.value) })}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === "ArrowDown") {
+              if (e.key === "Enter") {
                 e.preventDefault();
-                focusNeighbor(row.enrollmentId, column.key, 1);
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                focusNeighbor(row.enrollmentId, column.key, -1);
+                moveFocus(row.enrollmentId, column.key, "down");
+                return;
               }
+
+              const direction = directionForKey(e.key);
+              if (!direction) return;
+
+              // Izquierda y derecha mueven el cursor dentro del número mientras haya texto de ese lado:
+              // recién en el borde saltan de columna, así que corregir un "8,5" sigue funcionando.
+              if (direction === "left" || direction === "right") {
+                const input = e.currentTarget;
+                const caret = direction === "left" ? input.selectionStart : input.selectionEnd;
+                const edge = direction === "left" ? 0 : input.value.length;
+                if (input.selectionStart !== input.selectionEnd || caret !== edge) return;
+              }
+
+              if (moveFocus(row.enrollmentId, column.key, direction)) e.preventDefault();
             }}
             className={`h-8 w-12 rounded-md border text-center text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 disabled:bg-slate-50 ${
               invalid

@@ -6,6 +6,7 @@ import { saveAttendance } from "@/lib/actions/attendance";
 import { weekdayLabel } from "@/lib/schedule";
 import { buttonClass, inputClass } from "@/components/ui";
 import { hasAttendanceChanges } from "@/lib/attendanceChanges";
+import { directionForKey, nextFocusableCell, type GridDirection } from "@/lib/gridNavigation";
 import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 
 export type AttendanceColumn = {
@@ -97,6 +98,42 @@ export function AttendanceGrid({
       else delete next[key];
       return next;
     });
+  }
+
+  /** Marca directa por teclado, sin tener que ciclar hasta la que se quiere. */
+  function setMark(enrollmentId: string, date: string, mark: Mark | null) {
+    setNotice(null);
+    setMarks((prev) => {
+      const key = cellKey(enrollmentId, date);
+      const next = { ...prev };
+      if (mark) next[key] = mark;
+      else delete next[key];
+      return next;
+    });
+  }
+
+  function canFocusCell(rowIndex: number, columnIndex: number) {
+    const column = allColumns[columnIndex];
+    return !rows[rowIndex].dropped && !column.future && held[column.date] !== false;
+  }
+
+  function moveFocus(rowIndex: number, columnIndex: number, direction: GridDirection) {
+    const target = nextFocusableCell({
+      direction,
+      rowIndex,
+      columnIndex,
+      rowCount: rows.length,
+      columnCount: allColumns.length,
+      canFocus: canFocusCell,
+    });
+    if (!target) return false;
+
+    const id = cellKey(rows[target.rowIndex].enrollmentId, allColumns[target.columnIndex].date);
+    const next = document.querySelector<HTMLButtonElement>(`[data-cell="${id}"]`);
+    if (!next) return false;
+
+    next.focus();
+    return true;
   }
 
   function handleAddDate() {
@@ -199,7 +236,7 @@ export function AttendanceGrid({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.map((row) => (
+            {rows.map((row, rowIndex) => (
               <tr key={row.enrollmentId} className={row.dropped ? "bg-amber-50/70" : ""}>
                 <td
                   className={`sticky left-0 z-10 px-4 py-2 font-medium ${
@@ -209,7 +246,7 @@ export function AttendanceGrid({
                   {row.name}
                   {row.dropped && <span className="ml-2 text-xs font-normal text-amber-700">Baja</span>}
                 </td>
-                {allColumns.map((column) => {
+                {allColumns.map((column, columnIndex) => {
                   const mark = marks[cellKey(row.enrollmentId, column.date)];
                   const isHeld = held[column.date] !== false;
                   const disabled = row.dropped || column.future || !isHeld;
@@ -218,7 +255,21 @@ export function AttendanceGrid({
                       <button
                         type="button"
                         disabled={disabled}
+                        data-cell={cellKey(row.enrollmentId, column.date)}
                         onClick={() => cycle(row.enrollmentId, column.date)}
+                        onKeyDown={(e) => {
+                          const direction = directionForKey(e.key);
+                          if (direction) {
+                            if (moveFocus(rowIndex, columnIndex, direction)) e.preventDefault();
+                            return;
+                          }
+                          // A falta, J justificada, P presente: más rápido que ciclar con clics.
+                          const key = e.key.toLowerCase();
+                          const byLetter = key === "a" ? "A" : key === "j" ? "J" : null;
+                          if (!byLetter && key !== "p") return;
+                          e.preventDefault();
+                          setMark(row.enrollmentId, column.date, byLetter);
+                        }}
                         aria-label={`${row.name}, ${column.date}: ${mark === "A" ? "falta" : mark === "J" ? "falta justificada" : "presente"}`}
                         className={`h-8 w-10 rounded-md text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                           !isHeld
