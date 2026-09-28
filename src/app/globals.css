@@ -1,9 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f0f7ff;
+  --background: #f2f5fb;
   --foreground: #0f172a;
   color-scheme: light;
+}
+
+/*
+ * Azul del instituto. El 600 es el del logo (#1E3F8F); el resto de la escala se deriva de ahí.
+ * Es el único acento de la interfaz: se usa para acciones, links y estado activo, nada más.
+ * Los verdes, ámbar y rojos quedan reservados para estado (aprobado, aviso, falta, error) y no
+ * se usan para decorar, para que un color siempre signifique lo mismo.
+ */
+@theme {
+  --color-brand-50: #eff3fb;
+  --color-brand-100: #dde5f6;
+  --color-brand-200: #bfceec;
+  --color-brand-300: #95aede;
+  --color-brand-400: #6787c9;
+  --color-brand-500: #4062ae;
+  --color-brand-600: #1e3f8f;
+  --color-brand-700: #1a3578;
+  --color-brand-800: #172c62;
+  --color-brand-900: #142550;
 }
 
 @theme inline {
@@ -11,6 +30,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-source-serif);
 }
 
 body {

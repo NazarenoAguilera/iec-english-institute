@@ -65,7 +65,7 @@ export default function LoginPage() {
       footer={
         <>
           ¿No tenés cuenta?{" "}
-          <Link href="/register" className="font-semibold text-sky-600 hover:underline">
+          <Link href="/register" className="font-semibold text-brand-600 hover:underline">
             Registrate
           </Link>
         </>
@@ -94,7 +94,7 @@ export default function LoginPage() {
         )}
 
         <div className="-mt-1 text-right">
-          <Link href="/forgot-password" className="text-xs font-medium text-sky-600 hover:underline">
+          <Link href="/forgot-password" className="text-xs font-medium text-brand-600 hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>

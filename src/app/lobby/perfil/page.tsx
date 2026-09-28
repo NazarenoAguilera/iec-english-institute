@@ -46,7 +46,7 @@ export default async function ProfilePage() {
         </Card>
 
         {isStudent && (
-          <Card className="border-sky-100 bg-sky-50/60">
+          <Card className="border-brand-100 bg-brand-50/60">
             {account?.student ? (
               <p className="text-sm text-slate-700">
                 En las listas del instituto figurás como{" "}

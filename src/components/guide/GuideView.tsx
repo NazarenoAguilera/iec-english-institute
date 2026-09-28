@@ -9,7 +9,7 @@ const CHIP_CLASS: Record<ChipTone, string> = {
   red: "bg-red-50 text-red-700 ring-red-200",
   amber: "bg-amber-50 text-amber-700 ring-amber-200",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  sky: "bg-sky-50 text-sky-700 ring-sky-200",
+  sky: "bg-brand-50 text-brand-700 ring-brand-200",
   slate: "bg-slate-100 text-slate-600 ring-slate-200",
   orange: "bg-orange-200 text-slate-900 ring-orange-300",
   indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
@@ -17,7 +17,7 @@ const CHIP_CLASS: Record<ChipTone, string> = {
 
 const CALLOUT_STYLE: Record<CalloutTone, { box: string; title: string; icon: "check" | "alert" | "help"; label: string }> = {
   tip: { box: "border-emerald-200 bg-emerald-50/70", title: "text-emerald-800", icon: "check", label: "Consejo" },
-  info: { box: "border-sky-200 bg-sky-50/70", title: "text-sky-800", icon: "help", label: "Importante" },
+  info: { box: "border-brand-200 bg-brand-50/70", title: "text-brand-800", icon: "help", label: "Importante" },
   warning: { box: "border-amber-200 bg-amber-50/80", title: "text-amber-800", icon: "alert", label: "Atención" },
 };
 
@@ -50,14 +50,14 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
       );
 
     case "heading":
-      return <h3 className="mt-4 text-base font-semibold text-sky-800">{block.text}</h3>;
+      return <h3 className="mt-4 text-base font-semibold text-brand-800">{block.text}</h3>;
 
     case "list":
       return (
         <ul className="flex flex-col gap-2.5">
           {block.items.map((item) => (
             <li key={item} className={`flex gap-3 ${body} text-slate-600`}>
-              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" aria-hidden="true" />
+              <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />
               <span>
                 <Inline text={item} />
               </span>
@@ -72,11 +72,11 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
           {block.items.map((item, index) => (
             <li key={item.title} className="relative flex gap-4 pb-5 last:pb-0">
               {index < block.items.length - 1 && (
-                <span className="absolute left-[15px] top-9 h-[calc(100%-2rem)] w-px bg-sky-100" aria-hidden="true" />
+                <span className="absolute left-[15px] top-9 h-[calc(100%-2rem)] w-px bg-brand-100" aria-hidden="true" />
               )}
               <span
-                className={`z-10 flex shrink-0 items-center justify-center rounded-full bg-sky-600 font-semibold text-white ${
-                  friendly ? "h-8 w-8 text-sm shadow-sm shadow-sky-600/30" : "h-8 w-8 text-sm"
+                className={`z-10 flex shrink-0 items-center justify-center rounded-full bg-brand-600 font-semibold text-white ${
+                  friendly ? "h-8 w-8 text-sm shadow-sm shadow-brand-600/30" : "h-8 w-8 text-sm"
                 }`}
               >
                 {index + 1}
@@ -114,7 +114,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead>
-              <tr className="bg-sky-700 text-white">
+              <tr className="bg-brand-700 text-white">
                 {block.head.map((label, i) => (
                   <th
                     key={label}
@@ -186,17 +186,17 @@ function Section({ section, number, variant }: { section: GuideSection; number: 
     >
       <header className="flex items-start gap-4">
         {friendly ? (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
             <Icon name={section.icon} className="h-6 w-6" />
           </span>
         ) : (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-base font-semibold text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-base font-semibold text-white">
             {number}
           </span>
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {friendly && <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">Paso {number}</span>}
+            {friendly && <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">Paso {number}</span>}
             {section.adminOnly && (
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
                 Solo administración
@@ -229,9 +229,9 @@ function TableOfContents({ guide, actions }: { guide: Guide; actions?: ReactNode
         <li key={section.id}>
           <a
             href={`#${section.id}`}
-            className="group flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-sky-50 hover:text-sky-800"
+            className="group flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-brand-50 hover:text-brand-800"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold text-slate-500 transition group-hover:bg-sky-100 group-hover:text-sky-700">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold text-slate-500 transition group-hover:bg-brand-100 group-hover:text-brand-700">
               {index + 1}
             </span>
             <span className="min-w-0 leading-snug">{section.title}</span>

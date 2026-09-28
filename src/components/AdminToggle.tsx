@@ -28,7 +28,7 @@ export function AdminToggle({ userId, isAdmin, name }: { userId: string; isAdmin
           });
         }}
         className={`relative h-6 w-11 rounded-full transition disabled:opacity-50 ${
-          isAdmin ? "bg-sky-600" : "bg-slate-300"
+          isAdmin ? "bg-brand-600" : "bg-slate-300"
         }`}
       >
         <span

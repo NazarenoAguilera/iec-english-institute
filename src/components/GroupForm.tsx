@@ -125,8 +125,8 @@ export function GroupForm({
                 key={day.value}
                 className={`cursor-pointer select-none rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                   checked
-                    ? "border-sky-600 bg-sky-600 text-white"
-                    : "border-slate-300 bg-white text-slate-600 hover:border-sky-300"
+                    ? "border-brand-600 bg-brand-600 text-white"
+                    : "border-slate-300 bg-white text-slate-600 hover:border-brand-300"
                 }`}
               >
                 <input

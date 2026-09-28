@@ -6,7 +6,7 @@ const ATTACHMENT_TYPE_STYLES: Record<string, { label: string; className: string 
   PDF: { label: "PDF", className: "bg-blue-100 text-blue-700" },
   VIDEO: { label: "Video", className: "bg-indigo-100 text-indigo-700" },
   AUDIO: { label: "Audio", className: "bg-cyan-100 text-cyan-700" },
-  IMAGE: { label: "Imagen", className: "bg-sky-100 text-sky-700" },
+  IMAGE: { label: "Imagen", className: "bg-brand-100 text-brand-700" },
   LINK: { label: "Link", className: "bg-slate-100 text-slate-600" },
 };
 
@@ -33,7 +33,7 @@ export function AttachmentCard({
           href={attachment.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 text-sm text-slate-700 hover:text-sky-700"
+          className="flex items-center gap-2 text-sm text-slate-700 hover:text-brand-700"
         >
           <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${style.className}`}>
             {style.label}

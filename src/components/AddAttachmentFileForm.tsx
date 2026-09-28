@@ -47,7 +47,7 @@ export function AddAttachmentFileForm({
       <button
         type="submit"
         disabled={isPending}
-        className="whitespace-nowrap rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+        className="whitespace-nowrap rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
       >
         {isPending ? "Subiendo..." : "Subir archivo"}
       </button>

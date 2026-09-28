@@ -56,7 +56,7 @@ export function NotificationBell({
         onClick={toggleOpen}
         aria-label={`Notificaciones${unreadCount > 0 ? `, ${unreadCount} sin leer` : ""}`}
         aria-expanded={open}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <Icon name="bell" className="h-5 w-5" />
         {unreadCount > 0 && (
@@ -80,7 +80,7 @@ export function NotificationBell({
                 key={n.id}
                 href={n.link}
                 onClick={() => setOpen(false)}
-                className={`rounded-xl px-3 py-2.5 text-sm leading-snug transition hover:bg-sky-50 ${
+                className={`rounded-xl px-3 py-2.5 text-sm leading-snug transition hover:bg-brand-50 ${
                   n.read ? "text-slate-500" : "font-medium text-slate-800"
                 }`}
               >

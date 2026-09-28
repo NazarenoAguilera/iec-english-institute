@@ -36,7 +36,7 @@ export function ClassCompletionToggle({
       className={`rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
         completed
           ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-          : "bg-sky-600 text-white hover:bg-sky-700"
+          : "bg-brand-600 text-white hover:bg-brand-700"
       }`}
     >
       {completed ? "✓ Clase completada" : "Marcar como completada"}

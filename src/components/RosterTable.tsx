@@ -98,7 +98,7 @@ export function RosterTable({
                   {canManage && (
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs font-medium">
-                        <button onClick={() => setEditing(row)} className="text-sky-600 hover:underline">
+                        <button onClick={() => setEditing(row)} className="text-brand-600 hover:underline">
                           Editar nombre
                         </button>
                         {row.account ? (
@@ -110,7 +110,7 @@ export function RosterTable({
                             Desvincular cuenta
                           </button>
                         ) : (
-                          <button onClick={() => setLinking(row)} className="text-sky-600 hover:underline">
+                          <button onClick={() => setLinking(row)} className="text-brand-600 hover:underline">
                             Vincular cuenta
                           </button>
                         )}

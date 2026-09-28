@@ -52,7 +52,7 @@ export function CalendarGrid({
               >
                 <span
                   className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-                    isToday ? "bg-sky-600 text-white" : "text-slate-600"
+                    isToday ? "bg-brand-600 text-white" : "text-slate-600"
                   }`}
                 >
                   {day.getUTCDate()}

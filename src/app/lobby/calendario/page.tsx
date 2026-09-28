@@ -107,7 +107,7 @@ export default async function CalendarPage({
               <Icon name="chevronRight" className="h-4 w-4" />
             </Link>
             {!isCurrentMonth && (
-              <Link href="/lobby/calendario" className="text-sm font-medium text-sky-600 hover:underline">
+              <Link href="/lobby/calendario" className="text-sm font-medium text-brand-600 hover:underline">
                 Hoy
               </Link>
             )}

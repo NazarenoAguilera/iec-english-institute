@@ -17,7 +17,7 @@ export async function UpcomingEvents({ user }: { user: Actor & { id: string } })
     <section className="mb-10">
       <SectionTitle
         action={
-          <Link href="/lobby/calendario" className="text-sm font-medium text-sky-600 hover:underline">
+          <Link href="/lobby/calendario" className="text-sm font-medium text-brand-600 hover:underline">
             Ver calendario
           </Link>
         }

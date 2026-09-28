@@ -21,14 +21,14 @@ export function AuthShell({
 }) {
   return (
     <main className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-gradient-to-br from-sky-600 via-blue-700 to-blue-900 p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-brand-700 p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-brand-300/20 blur-3xl"
         />
 
         <div className="relative inline-flex w-fit items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg">
@@ -41,10 +41,10 @@ export function AuthShell({
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight">
+          <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight">
             Tu instituto, en un solo lugar.
           </h2>
-          <p className="mt-3 text-sky-100">
+          <p className="mt-3 text-brand-100">
             Clases, asistencia, notas y calendario para alumnos y profesores del IEC.
           </p>
           <ul className="mt-8 flex flex-col gap-5">
@@ -55,14 +55,14 @@ export function AuthShell({
                 </span>
                 <div>
                   <p className="font-semibold">{item.title}</p>
-                  <p className="text-sm text-sky-100">{item.text}</p>
+                  <p className="text-sm text-brand-100">{item.text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs text-sky-200">© {new Date().getFullYear()} IEC English Institute</p>
+        <p className="relative text-xs text-brand-200">© {new Date().getFullYear()} IEC English Institute</p>
       </section>
 
       <section className="flex flex-col items-center justify-center bg-slate-50/60 px-4 py-12 sm:px-8">
@@ -71,7 +71,7 @@ export function AuthShell({
         </div>
         <div className="w-full max-w-md">
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+            <h1 className="font-serif text-3xl font-semibold tracking-tight text-slate-900">{title}</h1>
             {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
             <div className="mt-6">{children}</div>
           </div>

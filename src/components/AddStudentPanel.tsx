@@ -77,7 +77,7 @@ export function AddStudentPanel({
             onClick={() => setTab(t.id)}
             className={`whitespace-nowrap rounded-t-lg px-3.5 py-2 text-sm font-medium transition ${
               tab === t.id
-                ? "border-b-2 border-sky-600 text-sky-700"
+                ? "border-b-2 border-brand-600 text-brand-700"
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >

@@ -217,7 +217,7 @@ export function AttendanceGrid({
                             setNotice(null);
                             setHeld((prev) => ({ ...prev, [column.date]: !e.target.checked }));
                           }}
-                          className="h-3 w-3 rounded border-slate-300 text-sky-600"
+                          className="h-3 w-3 rounded border-slate-300 text-brand-600"
                         />
                         Sin clase
                       </label>
@@ -227,7 +227,7 @@ export function AttendanceGrid({
                         Pendiente
                       </span>
                     )}
-                    {column.extra && <span className="mt-0.5 block text-[10px] text-sky-600">Extra</span>}
+                    {column.extra && <span className="mt-0.5 block text-[10px] text-brand-600">Extra</span>}
                   </th>
                 );
               })}
@@ -271,7 +271,7 @@ export function AttendanceGrid({
                           setMark(row.enrollmentId, column.date, byLetter);
                         }}
                         aria-label={`${row.name}, ${column.date}: ${mark === "A" ? "falta" : mark === "J" ? "falta justificada" : "presente"}`}
-                        className={`h-8 w-10 rounded-md text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                        className={`h-8 w-10 rounded-md text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                           !isHeld
                             ? "bg-slate-100 text-slate-300"
                             : mark === "A"

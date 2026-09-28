@@ -34,7 +34,7 @@ export const EVENT_TYPE_TONE: Record<EventType, BadgeTone> = {
 export const EVENT_TYPE_CHIP: Record<EventType, string> = {
   EXAM: "bg-red-100 text-red-800",
   PRE_EXAM: "bg-amber-100 text-amber-800",
-  PRACTICAL: "bg-sky-100 text-sky-800",
+  PRACTICAL: "bg-brand-100 text-brand-800",
   LISTENING: "bg-indigo-100 text-indigo-800",
   PARCIAL: "bg-red-100 text-red-800",
   FINAL: "bg-red-100 text-red-800",
@@ -49,7 +49,7 @@ export const EVENT_TYPE_CHIP: Record<EventType, string> = {
 export const EVENT_TYPE_DOT: Record<EventType, string> = {
   EXAM: "bg-red-500",
   PRE_EXAM: "bg-amber-500",
-  PRACTICAL: "bg-sky-500",
+  PRACTICAL: "bg-brand-500",
   LISTENING: "bg-indigo-500",
   PARCIAL: "bg-red-500",
   FINAL: "bg-red-500",

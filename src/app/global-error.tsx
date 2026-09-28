@@ -17,7 +17,7 @@ export default function GlobalError({
   return (
     <html lang="es">
       <body>
-        <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gradient-to-b from-sky-50 to-white px-4 text-center font-sans">
+        <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-brand-50 px-4 text-center font-sans">
           <div>
             <h1 className="text-3xl font-semibold text-slate-900">Algo salio mal</h1>
             <p className="mt-2 max-w-sm text-slate-500">
@@ -26,7 +26,7 @@ export default function GlobalError({
           </div>
           <button
             onClick={reset}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700"
+            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
           >
             Reintentar
           </button>

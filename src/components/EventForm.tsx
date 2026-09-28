@@ -152,7 +152,7 @@ export function EventForm({
             type="checkbox"
             checked={values.matchWeekday}
             onChange={(e) => set("matchWeekday", e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
           />
           Solo para los grupos que cursan ese día de la semana (útil para cronogramas con una fecha para lunes y
           miércoles y otra para martes y jueves)

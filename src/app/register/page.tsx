@@ -39,7 +39,7 @@ export default function RegisterPage() {
       footer={
         <>
           ¿Ya tenés cuenta?{" "}
-          <Link href="/login" className="font-semibold text-sky-600 hover:underline">
+          <Link href="/login" className="font-semibold text-brand-600 hover:underline">
             Iniciar sesión
           </Link>
         </>
@@ -52,7 +52,7 @@ export default function RegisterPage() {
           aria-selected={role === "STUDENT"}
           onClick={() => setRole("STUDENT")}
           className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-            role === "STUDENT" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
+            role === "STUDENT" ? "bg-white text-brand-700 shadow-sm" : "text-slate-500"
           }`}
         >
           Soy alumno/a
@@ -63,7 +63,7 @@ export default function RegisterPage() {
           aria-selected={role === "TEACHER"}
           onClick={() => setRole("TEACHER")}
           className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-            role === "TEACHER" ? "bg-white text-sky-700 shadow-sm" : "text-slate-500"
+            role === "TEACHER" ? "bg-white text-brand-700 shadow-sm" : "text-slate-500"
           }`}
         >
           Soy del equipo
@@ -107,11 +107,11 @@ export default function RegisterPage() {
             type="checkbox"
             name="acceptPrivacy"
             required
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
           />
           <span>
             Acepto la{" "}
-            <Link href="/privacidad" target="_blank" className="font-medium text-sky-600 hover:underline">
+            <Link href="/privacidad" target="_blank" className="font-medium text-brand-600 hover:underline">
               política de privacidad
             </Link>
             .

@@ -84,7 +84,7 @@ function PasswordField({
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-2 my-auto h-7 rounded-md px-2 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+          className="absolute inset-y-0 right-2 my-auto h-7 rounded-md px-2 text-xs font-semibold text-brand-700 hover:bg-brand-50"
         >
           {visible ? "Ocultar" : "Mostrar"}
         </button>

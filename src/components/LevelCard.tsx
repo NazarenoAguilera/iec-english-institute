@@ -66,7 +66,7 @@ export function LevelCard({
 
   if (isEditing) {
     return (
-      <div className="col-span-full rounded-2xl border border-sky-200 bg-white p-5 shadow-sm sm:col-span-2">
+      <div className="col-span-full rounded-2xl border border-brand-200 bg-white p-5 shadow-sm sm:col-span-2">
         <div className="flex flex-col gap-3">
           <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre" className={inputClass} />
           <textarea
@@ -113,7 +113,7 @@ export function LevelCard({
 
   const body = (
     <>
-      <div className={`h-1.5 w-full bg-gradient-to-r ${accentClass}`} />
+      <div className={`h-1.5 w-full ${accentClass}`} />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
@@ -140,7 +140,7 @@ export function LevelCard({
           ) : progress && progress.total > 0 ? (
             <ProgressBar completed={progress.completed} total={progress.total} />
           ) : (
-            <p className="text-sm font-medium text-sky-600 transition group-hover:text-sky-700">
+            <p className="text-sm font-medium text-brand-600 transition group-hover:text-brand-700">
               Ver cursos &rarr;
             </p>
           )}
@@ -161,7 +161,7 @@ export function LevelCard({
         <button
           type="button"
           onClick={() => router.push(`/lobby/${level.id}`)}
-          className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
+          className="flex flex-1 flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
         >
           {body}
         </button>
@@ -190,7 +190,7 @@ export function LevelCard({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsEditing(true)}
-              className="text-xs font-medium text-sky-600 hover:underline"
+              className="text-xs font-medium text-brand-600 hover:underline"
             >
               Editar
             </button>

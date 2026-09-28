@@ -5,18 +5,12 @@ import { getCurrentUser } from "@/lib/session";
 import { getAllowedLevelIds, canOpenLevel } from "@/lib/access";
 import { isStaff, isStudent } from "@/lib/permissions";
 import { getLevelIcon } from "@/lib/levelIcons";
+import { levelAccentClass } from "@/lib/levelAccent";
 import { LevelCard } from "@/components/LevelCard";
 import { CreateLevelForm } from "@/components/CreateLevelForm";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Contenido · IEC English Institute" };
-
-const LEVEL_ACCENTS = [
-  "from-sky-400 to-sky-600",
-  "from-blue-400 to-blue-600",
-  "from-cyan-400 to-cyan-600",
-  "from-indigo-400 to-indigo-600",
-];
 
 export default async function ContentPage() {
   const user = await getCurrentUser();
@@ -29,6 +23,9 @@ export default async function ContentPage() {
     prisma.level.findMany({ orderBy: [{ order: "asc" }, { name: "asc" }] }),
     getAllowedLevelIds(user),
   ]);
+
+  // Los niveles regulares forman la escalera; Conversation e idiomas cursan aparte y no cuentan.
+  const regularIds = levels.filter((level) => level.kind === "REGULAR").map((level) => level.id);
 
   const levelProgress: Record<string, { completed: number; total: number }> = {};
   if (student) {
@@ -63,7 +60,11 @@ export default async function ContentPage() {
             <LevelCard
               key={level.id}
               level={level}
-              accentClass={LEVEL_ACCENTS[i % LEVEL_ACCENTS.length]}
+              accentClass={levelAccentClass({
+                kind: level.kind,
+                regularIndex: regularIds.indexOf(level.id),
+                regularCount: regularIds.length,
+              })}
               icon={getLevelIcon(level.name)}
               isStaff={staff}
               progress={student ? levelProgress[level.id] : undefined}

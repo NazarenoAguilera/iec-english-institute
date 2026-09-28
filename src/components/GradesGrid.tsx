@@ -166,7 +166,7 @@ export function GradesGrid({
 
               if (moveFocus(row.enrollmentId, column.key, direction)) e.preventDefault();
             }}
-            className={`h-8 w-12 rounded-md border text-center text-sm outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 disabled:bg-slate-50 ${
+            className={`h-8 w-12 rounded-md border text-center text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50 ${
               invalid
                 ? "border-red-400 bg-red-50 text-red-700"
                 : retaken
@@ -296,7 +296,7 @@ function PeriodHeaderCells({ columns }: { columns: Column[] }) {
           {column.short}
         </th>
       ))}
-      <th title="Inasistencias del mes" className="bg-sky-50 px-1 py-1.5 text-center font-semibold text-sky-700">
+      <th title="Inasistencias del mes" className="bg-brand-50 px-1 py-1.5 text-center font-semibold text-brand-700">
         I
       </th>
     </>
@@ -317,7 +317,7 @@ function PeriodCells({
   return (
     <>
       {period.columns.map((column, index) => renderCell(row, column, index === 0))}
-      <td className="bg-sky-50/70 px-2 text-center text-sm font-semibold text-sky-700">{absences}</td>
+      <td className="bg-brand-50/70 px-2 text-center text-sm font-semibold text-brand-700">{absences}</td>
     </>
   );
 }

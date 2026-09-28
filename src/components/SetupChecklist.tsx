@@ -16,7 +16,7 @@ export function SetupChecklist({ year, steps }: { year: number; steps: SetupStep
             Los pasos para dejar la plataforma lista. Este recuadro desaparece cuando estén completos.
           </p>
         </div>
-        <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+        <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
           {doneCount} de {required.length}
         </span>
       </div>
@@ -46,7 +46,7 @@ export function SetupChecklist({ year, steps }: { year: number; steps: SetupStep
               <span className="sr-only">{step.done ? "Completo" : "Pendiente"}</span>
               <Icon
                 name="chevronRight"
-                className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-sky-600"
+                className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-brand-600"
               />
             </Link>
           </li>

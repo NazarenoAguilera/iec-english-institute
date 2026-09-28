@@ -43,7 +43,7 @@ export function EventItem({
 
   if (editing) {
     return (
-      <div className="rounded-2xl border border-sky-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-brand-200 bg-white p-5 shadow-sm">
         <EventForm
           scopes={scopes}
           canNonClass={canNonClass}
@@ -78,7 +78,7 @@ export function EventItem({
       </div>
       {canManage && (
         <div className="flex shrink-0 gap-3">
-          <button onClick={() => setEditing(true)} className="text-xs font-medium text-sky-600 hover:underline">
+          <button onClick={() => setEditing(true)} className="text-xs font-medium text-brand-600 hover:underline">
             Editar
           </button>
           <DeleteButton

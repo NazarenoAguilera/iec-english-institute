@@ -63,12 +63,12 @@ function SidebarContent({
                       aria-current={active ? "page" : undefined}
                       className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
                         active
-                          ? "bg-sky-50 text-sky-700"
+                          ? "bg-brand-50 text-brand-700"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
                       {active && (
-                        <span className="absolute bottom-1.5 left-0 top-1.5 w-1 rounded-r bg-sky-600" />
+                        <span className="absolute bottom-1.5 left-0 top-1.5 w-1 rounded-r bg-brand-600" />
                       )}
                       <Icon name={item.icon} className="h-[18px] w-[18px]" />
                       {item.label}
@@ -88,7 +88,7 @@ function SidebarContent({
           aria-current={isActive(pathname, "/lobby/perfil") ? "page" : undefined}
           title="Mi perfil"
           className={`flex items-center gap-3 rounded-xl px-2 py-2 transition ${
-            isActive(pathname, "/lobby/perfil") ? "bg-sky-50" : "hover:bg-slate-50"
+            isActive(pathname, "/lobby/perfil") ? "bg-brand-50" : "hover:bg-slate-50"
           }`}
         >
           <Avatar name={user.name} />
@@ -140,7 +140,7 @@ export function AppShell({
     <div className="min-h-screen bg-slate-50/60">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-sky-700 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lg"
       >
         Saltar al contenido
       </a>
@@ -193,7 +193,7 @@ export function AppShell({
                 type="search"
                 placeholder="Buscar clases o contenido…"
                 aria-label="Buscar"
-                className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-400/20"
+                className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-400/20"
               />
             </form>
 
