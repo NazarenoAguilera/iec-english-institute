@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { saveAttendance } from "@/lib/actions/attendance";
 import { weekdayLabel } from "@/lib/schedule";
 import { buttonClass, inputClass } from "@/components/ui";
+import { hasAttendanceChanges } from "@/lib/attendanceChanges";
+import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 
 export type AttendanceColumn = {
   date: string;
@@ -58,6 +60,11 @@ export function AttendanceGrid({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const initialHeld = useMemo(() => Object.fromEntries(columns.map((c) => [c.date, c.held])), [columns]);
+  const dirty = hasAttendanceChanges({ marks, initialMarks, held, initialHeld, extraDates });
+
+  useUnsavedChanges(dirty, "Hay asistencia cargada sin guardar. Si salís de esta pantalla se pierde.");
 
   const allColumns = useMemo(() => {
     const known = new Set(columns.map((c) => c.date));
@@ -255,9 +262,13 @@ export function AttendanceGrid({
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <AddDate value={newDate} onChange={setNewDate} onAdd={handleAddDate} min={minDate} max={maxDate} />
-        <button onClick={handleSave} disabled={isPending} className={buttonClass()}>
-          {isPending ? "Guardando…" : "Guardar asistencia"}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* El botón nunca se deshabilita: guardar un mes sin faltas es lo que deja registrada la asistencia. */}
+          {dirty && <span className="text-xs text-amber-700">Hay cambios sin guardar</span>}
+          <button onClick={handleSave} disabled={isPending} className={buttonClass()}>
+            {isPending ? "Guardando…" : "Guardar asistencia"}
+          </button>
+        </div>
       </div>
 
       {error && (

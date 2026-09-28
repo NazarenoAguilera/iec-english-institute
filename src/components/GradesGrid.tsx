@@ -14,6 +14,7 @@ import {
   type GradeKind,
 } from "@/lib/grading";
 import { buttonClass } from "@/components/ui";
+import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
 
 export type GradeRow = { enrollmentId: string; name: string; dropped: boolean };
 export type CellValue = { value: string; retaken: boolean };
@@ -55,6 +56,8 @@ export function GradesGrid({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useUnsavedChanges(dirty.size > 0, "Hay notas cargadas sin guardar. Si salís de esta pantalla se pierden.");
 
   function update(id: string, patch: Partial<CellValue>) {
     setNotice(null);
