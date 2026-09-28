@@ -38,8 +38,8 @@ describe("hasAttendanceChanges", () => {
 
   it("no avisa si se marcó y se desmarcó la misma casilla", () => {
     // Al desmarcar se borra la clave, así que el objeto vuelve a tener el mismo contenido.
-    const marcada = { ...base.marks, "e2|2026-03-02": "A" as AttendanceMark };
-    const { "e2|2026-03-02": _quitada, ...desmarcada } = marcada;
+    const desmarcada: Record<string, AttendanceMark> = { ...base.marks, "e2|2026-03-02": "A" };
+    delete desmarcada["e2|2026-03-02"];
     expect(hasAttendanceChanges({ ...base, marks: desmarcada })).toBe(false);
   });
 
