@@ -4,7 +4,7 @@ export const staffGuide: Guide = {
   slug: "equipo",
   title: "Guía para profesores y administración",
   subtitle: "Manual de uso de la plataforma: grupos, asistencia, notas, calendario, avisos y administración.",
-  version: "1.0 · septiembre de 2026",
+  version: "1.1 · septiembre de 2026",
   sections: [
     {
       id: "introduccion",
@@ -103,7 +103,14 @@ export const staffGuide: Guide = {
             ["**Ayuda**", "Esta guía y la guía del alumno."],
             ["**Mi perfil**", "Tocando tu nombre, abajo a la izquierda: cambiar tu nombre, tu email y tu contraseña."],
             ["**Buscador** y **campanita**", "Arriba: el buscador de contenido y tus avisos."],
+            ["**Botón del tema**", "Arriba a la derecha: va pasando entre claro, oscuro y el del sistema."],
           ],
+        },
+        {
+          type: "callout",
+          tone: "tip",
+          title: "Modo claro y modo oscuro",
+          text: "El botón de arriba a la derecha alterna entre **claro**, **oscuro** y **el del sistema**. Dejándolo en el del sistema, la plataforma se pone oscura sola cuando la computadora o el celular están en modo oscuro: útil si cargás notas de noche. La elección se guarda en ese dispositivo, no en la cuenta, así que podés tenerlo distinto en la computadora del instituto y en tu celular.",
         },
       ],
     },
@@ -229,7 +236,7 @@ export const staffGuide: Guide = {
             },
             {
               title: "Marcá las faltas con un clic en la celda del alumno",
-              text: "Un clic marca **A** (falta), otro **J** (falta justificada) y otro la quita.",
+              text: "Un clic marca **A** (falta), otro **J** (falta justificada) y otro la quita. También se puede con el teclado, que es bastante más rápido: ver abajo.",
             },
             {
               title: "Si ese día no hubo clase",
@@ -239,7 +246,10 @@ export const staffGuide: Guide = {
               title: "Si hubo una clase extra o una recuperación",
               text: "Elegí la fecha en **Clase extra** y tocá **Agregar fecha**. Aparece una columna nueva marcada como **Extra**.",
             },
-            { title: "Tocá Guardar asistencia", text: "Los cambios no se guardan hasta ese momento." },
+            {
+              title: "Tocá Guardar asistencia",
+              text: "Los cambios no se guardan hasta ese momento. Mientras haya algo sin guardar aparece el aviso **Hay cambios sin guardar**, y si intentás salir de la pantalla la plataforma te pregunta antes de dejarte ir.",
+            },
           ],
         },
         {
@@ -259,6 +269,29 @@ export const staffGuide: Guide = {
             "Los alumnos de baja aparecen resaltados y no se pueden marcar.",
             "Las faltas justificadas se muestran distinto, pero **cuentan igual** que cualquier falta para los avisos.",
           ],
+        },
+        { type: "heading", text: "Cargarla con el teclado" },
+        {
+          type: "p",
+          text: "Un grupo de 25 alumnos por 4 clases son 100 celdas. Con el mouse es una por una; con el teclado se hace de corrido, sin soltar las manos.",
+        },
+        {
+          type: "table",
+          head: ["Tecla", "Qué hace"],
+          widths: [30, 70],
+          rows: [
+            ["**Flechas**", "Se mueve entre celdas en las cuatro direcciones. Saltea sola a los alumnos de baja y los días sin clase."],
+            ["**A**", "Marca falta."],
+            ["**J**", "Marca falta justificada."],
+            ["**P**", "Deja al alumno presente, o sea, borra la marca."],
+            ["**Tab**", "Entra a la grilla desde el resto de la pantalla."],
+          ],
+        },
+        {
+          type: "callout",
+          tone: "tip",
+          title: "La forma más rápida",
+          text: "Hacé un clic en la primera celda y de ahí en más usá solo el teclado: **A** o **J** para marcar, flecha abajo para pasar al alumno siguiente, flecha derecha para cambiar de clase. No hace falta volver al mouse hasta guardar.",
         },
         { type: "heading", text: "Avisos automáticos por faltas" },
         {
@@ -322,12 +355,16 @@ export const staffGuide: Guide = {
             { title: "Abrí la pestaña Notas del grupo" },
             {
               title: "Escribí la nota en la celda del alumno",
-              text: "Con **Enter** o la flecha hacia abajo pasás al alumno siguiente. Si escribís un punto, se convierte solo en coma.",
+              text: "Si escribís un punto, se convierte solo en coma.",
+            },
+            {
+              title: "Movete con las flechas",
+              text: "**Enter** o flecha abajo pasan al alumno siguiente; flecha arriba, al anterior. Las flechas izquierda y derecha cambian de columna, pero recién cuando el cursor llegó al borde del número: así podés corregir un 8,5 sin que se te escape la celda. Los alumnos de baja se saltean solos.",
             },
             { title: "Repetí con las demás celdas", text: "Podés cargar varias notas antes de guardar." },
             {
               title: "Tocá Guardar notas",
-              text: "Mientras haya cambios sin guardar, el botón se habilita y aparece el aviso **Hay N cambios sin guardar**.",
+              text: "Mientras haya cambios sin guardar, el botón se habilita y aparece el aviso **Hay N cambios sin guardar**. Si intentás salir de la pantalla sin guardar, la plataforma te pregunta antes de dejarte ir.",
             },
           ],
         },

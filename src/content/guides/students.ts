@@ -4,7 +4,7 @@ export const studentsGuide: Guide = {
   slug: "alumnos",
   title: "Guía del alumno",
   subtitle: "Todo lo que necesitás para usar la plataforma del instituto, paso a paso.",
-  version: "1.0 · septiembre de 2026",
+  version: "1.1 · septiembre de 2026",
   sections: [
     {
       id: "empezar",
@@ -46,6 +46,12 @@ export const studentsGuide: Guide = {
       intro: "Todo está en el menú de la izquierda. En el celular, el menú se abre con el botón de las tres rayitas, arriba a la izquierda.",
       blocks: [
         {
+          type: "callout",
+          tone: "tip",
+          title: "Claro, oscuro o el de tu celular",
+          text: "El botón de arriba a la derecha va pasando entre **claro**, **oscuro** y **el del sistema**. Si lo dejás en el del sistema, la plataforma se pone oscura sola cuando tu celular o tu computadora están en modo oscuro. Lo que elijas queda guardado en ese dispositivo.",
+        },
+        {
           type: "table",
           head: ["Dónde", "Para qué sirve"],
           widths: [30, 70],
@@ -55,6 +61,7 @@ export const studentsGuide: Guide = {
             ["**Mis cursos**", "Los grupos en los que cursás, con profesor/a, días y horario."],
             ["**Calendario**", "Exámenes, trabajos prácticos, feriados y otras fechas importantes."],
             ["**Buscador** (arriba)", "Para encontrar una clase o un material escribiendo una palabra."],
+            ["**El botón del tema** (arriba a la derecha)", "Cambia entre claro, oscuro y el del sistema. Tocalo para ir pasando de uno a otro."],
             ["**La campanita** (arriba a la derecha)", "Tus avisos: fechas de examen, faltas y recordatorios de pago."],
             ["**Tu nombre** (abajo a la izquierda)", "Al tocarlo abrís **Mi perfil**. Justo debajo está el botón **Cerrar sesión**."],
           ],
@@ -152,8 +159,12 @@ export const studentsGuide: Guide = {
       id: "asistencia",
       title: "Tu asistencia",
       icon: "checkSquare",
-      intro: "Tu profesor/a marca las faltas en cada clase. Vos las ves entrando a tu curso, en **Tu asistencia**.",
+      intro: "Tu profesor/a marca las faltas en cada clase. En **Inicio** ves el resumen, y el detalle día por día entrando a tu curso.",
       blocks: [
+        {
+          type: "p",
+          text: "En **Inicio**, el bloque **Tu asistencia** te muestra cuántas faltas llevás este mes, cuántas en el año y **cuántas te quedan antes de que salte el aviso**. Si estás a una sola de llegar, el bloque te lo avisa en naranja. La idea es que te enteres antes y no después.",
+        },
         {
           type: "legend",
           items: [
@@ -164,7 +175,7 @@ export const studentsGuide: Guide = {
         {
           type: "list",
           items: [
-            "Arriba ves cuántas faltas llevás en el año. Debajo están agrupadas por mes.",
+            "Dentro del curso ves cuántas faltas llevás en el año, agrupadas por mes y con el día de cada una.",
             "Si no ves ninguna falta, es que todavía no tenés registradas. ¡Seguí así!",
             "Si faltás por un motivo (salud, viaje, trámite), avisale a tu profesor/a: puede marcarla como justificada.",
           ],
