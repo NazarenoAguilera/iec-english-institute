@@ -7,6 +7,8 @@ import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { canOpenLevel, currentYear, getAllowedLevelIds } from "@/lib/access";
 import { isAdmin, isStaff } from "@/lib/permissions";
 import { GroupCard } from "@/components/GroupCard";
+import { MyAbsenceSummary } from "@/components/MyAbsenceSummary";
+import { summarizeAbsences } from "@/lib/attendance/summary";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { SetupChecklist } from "@/components/SetupChecklist";
 import { buildSetupSteps, setupPending } from "@/lib/setup";
@@ -62,6 +64,19 @@ async function StudentHome({ user }: { user: CurrentUser }) {
     }),
     prisma.student.findUnique({ where: { userId: user.id }, select: { id: true } }),
   ]);
+
+  // Las faltas del año en curso, de todos sus grupos: los avisos se cuentan por mes sobre ese total.
+  const absences = await prisma.absence.findMany({
+    where: {
+      enrollment: { student: { userId: user.id }, group: { year } },
+      session: { held: true },
+    },
+    select: { justified: true, session: { select: { date: true } } },
+  });
+  const absenceSummary = summarizeAbsences(
+    absences.map((absence) => ({ date: absence.session.date, justified: absence.justified })),
+    new Date()
+  );
 
   const classes = await prisma.class.findMany({
     orderBy: [
@@ -121,6 +136,9 @@ async function StudentHome({ user }: { user: CurrentUser }) {
       </Hero>
 
       <UpcomingEvents user={user} />
+
+      {/* Solo si ya cursa en algún grupo: sin inscripción no hay asistencia que mostrar. */}
+      {enrollments.length > 0 && <MyAbsenceSummary summary={absenceSummary} />}
 
       <section className="mb-10">
         <SectionTitle
