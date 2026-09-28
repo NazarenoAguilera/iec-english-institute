@@ -38,8 +38,10 @@ describe("paleta de colores", () => {
   });
 
   it("no deja ningún token con el mismo valor en los dos modos, salvo los que van sobre el azul", () => {
-    // `on-brand` es texto sobre el azul del hero, que sigue siendo azul en los dos modos.
-    const iguales = Object.keys(claro).filter((k) => claro[k] === aMano[k] && k !== "on-brand");
+    // El hero es azul en los dos modos, así que lo que va encima no se invierte: `on-brand` es el
+    // texto claro sobre ese azul, y `brand-ink` el texto oscuro sobre las chapas blancas que lleva.
+    const fijos = ["on-brand", "brand-ink"];
+    const iguales = Object.keys(claro).filter((k) => claro[k] === aMano[k] && !fijos.includes(k));
     expect(iguales).toEqual([]);
   });
 

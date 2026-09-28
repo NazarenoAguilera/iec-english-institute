@@ -116,13 +116,13 @@ async function StudentHome({ user }: { user: CurrentUser }) {
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-surface transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-white transition-all" style={{ width: `${pct}%` }} />
               </div>
             </div>
             {next ? (
               <Link
                 href={`/lobby/${next.course.levelId}/${next.courseId}/${next.id}`}
-                className="shrink-0 rounded-full bg-surface px-4 py-2 text-center text-sm font-semibold text-accent-strong transition hover:bg-brand-50"
+                className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-brand-ink transition hover:bg-on-brand"
               >
                 Continuar: {next.title} &rarr;
               </Link>
@@ -266,7 +266,7 @@ async function StaffHome({ user }: { user: CurrentUser }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/lobby/grupos/nuevo"
-            className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-accent-strong transition hover:bg-brand-50"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-on-brand"
           >
             <Icon name="plus" className="h-4 w-4" />
             Crear grupo

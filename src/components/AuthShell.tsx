@@ -31,9 +31,9 @@ export function AuthShell({
           className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-brand-300/20 blur-3xl"
         />
 
-        <div className="relative inline-flex w-fit items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-lg">
+        <div className="relative inline-flex w-fit items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg">
           <Logo size={40} />
-          <span className="text-sm font-semibold leading-tight text-slate-900">
+          <span className="text-sm font-semibold leading-tight text-brand-ink">
             IEC English
             <br />
             Institute

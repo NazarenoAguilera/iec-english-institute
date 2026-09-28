@@ -44,6 +44,7 @@
   --color-brand-900: #142550;
   --color-accent: #1e3f8f;
   --color-accent-strong: #172c62;
+  --color-brand-ink: #1e3f8f;
   --color-on-brand: #dde5f6;
   --color-red-50: #fef2f2;
   --color-red-100: #fee2e2;
@@ -115,7 +116,8 @@
     --color-brand-900: #9dbaf3;
     --color-accent: #8fb0f0;
     --color-accent-strong: #b3caf7;
-    --color-on-brand: #eef3fd;
+    --color-brand-ink: #1e3f8f;
+  --color-on-brand: #eef3fd;
     --color-red-50: #2a1517;
     --color-red-100: #351a1d;
     --color-red-200: #4a2226;
@@ -187,6 +189,7 @@
   --color-brand-900: #9dbaf3;
   --color-accent: #8fb0f0;
   --color-accent-strong: #b3caf7;
+  --color-brand-ink: #1e3f8f;
   --color-on-brand: #eef3fd;
   --color-red-50: #2a1517;
   --color-red-100: #351a1d;
