@@ -182,7 +182,7 @@ function Section({ section, number, variant }: { section: GuideSection; number: 
   return (
     <section
       id={section.id}
-      className={`scroll-mt-24 rounded-3xl border border-slate-200 bg-surface shadow-sm ${friendly ? "p-6 sm:p-8" : "p-6 sm:p-7"}`}
+      className={`scroll-mt-24 rounded-3xl border border-slate-200 bg-surface ${friendly ? "p-6 sm:p-8" : "p-6 sm:p-7"}`}
     >
       <header className="flex items-start gap-4">
         {friendly ? (

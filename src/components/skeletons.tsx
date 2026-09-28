@@ -88,6 +88,28 @@ export function SkeletonTabs() {
   );
 }
 
+/** Tarjetas con campos: Mi perfil, datos de contacto, textos de avisos. */
+export function SkeletonForm({ cards = 2, fields = 3 }: { cards?: number; fields?: number }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {Array.from({ length: cards }, (_, i) => (
+        <div key={i} className="rounded-2xl border border-slate-200 bg-surface p-5">
+          <div className={`mb-5 h-5 w-40 ${BLOCK}`} />
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: fields }, (_, j) => (
+              <div key={j} className="space-y-2">
+                <div className={`h-3 w-24 ${BLOCK} opacity-70`} />
+                <div className={`h-9 w-full ${BLOCK} opacity-50`} />
+              </div>
+            ))}
+          </div>
+          <div className={`mt-5 h-9 w-32 ${BLOCK}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Lista de renglones simples: calendario, avisos, historial. */
 export function SkeletonList({ rows = 5 }: { rows?: number }) {
   return (

@@ -8,7 +8,8 @@ export function SetupChecklist({ year, steps }: { year: number; steps: SetupStep
   const doneCount = required.filter((s) => s.done).length;
 
   return (
-    <Card className="mb-10">
+    // Levantada a propósito: es la única tarjeta del inicio que pide hacer algo.
+    <Card raised className="mb-10">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Puesta en marcha del año {year}</h2>

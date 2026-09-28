@@ -36,9 +36,10 @@ export function ContentBlockRow({
 
   if (isEditing) {
     return (
-      <div className="rounded-2xl border border-brand-200 bg-surface p-4 shadow-sm">
+      <div className="rounded-2xl border border-brand-200 bg-surface p-4">
         <textarea
           value={body}
+          aria-label="Texto del fragmento"
           onChange={(e) => setBody(e.target.value)}
           rows={3}
           className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
@@ -68,7 +69,7 @@ export function ContentBlockRow({
   }
 
   return (
-    <div className="flex items-start justify-between rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
+    <div className="flex items-start justify-between rounded-2xl border border-slate-200 bg-surface p-4">
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{block.body}</p>
       {isTeacher && (
         <div className="ml-4 flex shrink-0 gap-3">

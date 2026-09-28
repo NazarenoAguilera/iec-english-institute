@@ -67,7 +67,7 @@ export default async function Home() {
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-20 sm:grid-cols-3 sm:px-6">
         {FEATURES.map((feature) => (
-          <div key={feature.title} className="rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+          <div key={feature.title} className="rounded-2xl border border-slate-200 bg-surface p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-accent">
               <Icon name={feature.icon} className="h-5 w-5" />
             </span>

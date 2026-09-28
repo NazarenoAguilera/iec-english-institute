@@ -67,7 +67,7 @@ export function AddStudentPanel({
     : [];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface">
       <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-slate-100 px-3 pt-3">
         {TABS.map((t) => (
           <button

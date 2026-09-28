@@ -94,7 +94,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             {total} cambio{total === 1 ? "" : "s"}
             {filtered ? " con estos filtros" : " registrados"}.
           </p>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase tracking-wider text-slate-500">

@@ -66,7 +66,7 @@ export function LevelCard({
 
   if (isEditing) {
     return (
-      <div className="col-span-full rounded-2xl border border-brand-200 bg-surface p-5 shadow-sm sm:col-span-2">
+      <div className="col-span-full rounded-2xl border border-brand-200 bg-surface p-5 sm:col-span-2">
         <div className="flex flex-col gap-3">
           <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre" className={inputClass} />
           <textarea
@@ -74,6 +74,7 @@ export function LevelCard({
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
             placeholder="Descripción breve (opcional)"
+            aria-label="Descripcion del nivel"
             className={inputClass}
           />
           <select
@@ -151,7 +152,7 @@ export function LevelCard({
 
   return (
     <div
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm transition ${
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface transition ${
         locked ? "opacity-70" : "hover:-translate-y-0.5 hover:shadow-md"
       }`}
     >

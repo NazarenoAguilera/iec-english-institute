@@ -35,6 +35,7 @@ export function AddCommentForm({
         value={body}
         onChange={(e) => setBody(e.target.value)}
         placeholder="Escribi un comentario..."
+        aria-label="Nuevo comentario"
         rows={2}
         className="rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
       />

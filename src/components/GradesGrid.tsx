@@ -198,7 +198,7 @@ export function GradesGrid({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface">
         <table className="border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-xs text-slate-600">

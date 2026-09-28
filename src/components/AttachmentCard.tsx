@@ -27,7 +27,7 @@ export function AttachmentCard({
   const embed = getEmbedInfo(attachment);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface">
       <div className="flex items-center justify-between p-3">
         <a
           href={attachment.url}

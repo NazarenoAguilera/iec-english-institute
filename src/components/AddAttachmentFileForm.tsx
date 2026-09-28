@@ -40,6 +40,7 @@ export function AddAttachmentFileForm({
       <input
         type="file"
         name="file"
+        aria-label="Archivo para adjuntar"
         required
         accept=".pdf,video/*,audio/*,image/*"
         className="flex-1 text-sm text-slate-700"

@@ -32,7 +32,11 @@ export const labelClass = "flex flex-col gap-1.5 text-sm font-medium text-slate-
 
 /**
  * La sombra es presupuesto, no decoración: si todas las tarjetas están levantadas, ninguna lo está.
- * Por defecto la tarjeta es plana con borde, y `raised` se reserva para lo que hay que mirar primero.
+ *
+ * La regla en toda la interfaz: lleva sombra lo que se puede tocar (botones), lo que está
+ * seleccionado (pestañas) y lo que es el foco de su pantalla (la tarjeta de ingreso). Todo lo demás
+ * —tablas, grillas, filas, paneles— es un contenedor con borde y va plano. `raised` es para la
+ * excepción: una tarjeta que pide hacer algo.
  */
 export function Card({
   children,

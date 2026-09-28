@@ -32,7 +32,7 @@ function Hero({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 overflow-hidden rounded-3xl bg-brand-600 p-6 text-white shadow-sm sm:p-8">
+    <div className="mb-8 overflow-hidden rounded-3xl bg-brand-600 p-6 text-white sm:p-8">
       {greeting && <p className="text-sm font-medium text-on-brand">{greeting}</p>}
       <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
       <p className="mt-2 max-w-xl text-sm text-on-brand">{description}</p>
