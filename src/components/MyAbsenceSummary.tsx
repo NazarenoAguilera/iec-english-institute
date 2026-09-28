@@ -17,7 +17,7 @@ export function MyAbsenceSummary({ summary }: { summary: AbsenceSummary }) {
     <section className="mb-10">
       <SectionTitle
         action={
-          <Link href="/lobby/grupos" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link href="/lobby/grupos" className="text-sm font-medium text-accent hover:underline">
             Ver detalle
           </Link>
         }

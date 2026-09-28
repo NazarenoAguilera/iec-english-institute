@@ -31,7 +31,7 @@ export function AuthShell({
           className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-brand-300/20 blur-3xl"
         />
 
-        <div className="relative inline-flex w-fit items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lg">
+        <div className="relative inline-flex w-fit items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-lg">
           <Logo size={40} />
           <span className="text-sm font-semibold leading-tight text-slate-900">
             IEC English
@@ -44,7 +44,7 @@ export function AuthShell({
           <h2 className="font-serif text-3xl font-semibold leading-tight tracking-tight">
             Tu instituto, en un solo lugar.
           </h2>
-          <p className="mt-3 text-brand-100">
+          <p className="mt-3 text-on-brand">
             Clases, asistencia, notas y calendario para alumnos y profesores del IEC.
           </p>
           <ul className="mt-8 flex flex-col gap-5">
@@ -55,14 +55,14 @@ export function AuthShell({
                 </span>
                 <div>
                   <p className="font-semibold">{item.title}</p>
-                  <p className="text-sm text-brand-100">{item.text}</p>
+                  <p className="text-sm text-on-brand">{item.text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="relative text-xs text-brand-200">© {new Date().getFullYear()} IEC English Institute</p>
+        <p className="relative text-xs text-on-brand">© {new Date().getFullYear()} IEC English Institute</p>
       </section>
 
       <section className="flex flex-col items-center justify-center bg-slate-50/60 px-4 py-12 sm:px-8">
@@ -70,7 +70,7 @@ export function AuthShell({
           <Logo size={48} />
         </div>
         <div className="w-full max-w-md">
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-surface p-8 shadow-sm">
             <h1 className="font-serif text-3xl font-semibold tracking-tight text-slate-900">{title}</h1>
             {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
             <div className="mt-6">{children}</div>

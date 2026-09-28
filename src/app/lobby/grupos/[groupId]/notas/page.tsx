@@ -84,7 +84,7 @@ export default async function GradesPage({ params }: { params: Promise<{ groupId
       {rows.length > 0 ? (
         <GradesGrid groupId={groupId} rows={rows} initial={initial} monthlyAbsences={monthlyAbsences} />
       ) : (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-500">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-6 text-sm text-slate-500">
           Este grupo todavía no tiene alumnos. Cargá la lista en la pestaña Alumnos.
         </p>
       )}

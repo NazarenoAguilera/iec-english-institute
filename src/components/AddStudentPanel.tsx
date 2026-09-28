@@ -67,7 +67,7 @@ export function AddStudentPanel({
     : [];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-slate-100 px-3 pt-3">
         {TABS.map((t) => (
           <button
@@ -77,7 +77,7 @@ export function AddStudentPanel({
             onClick={() => setTab(t.id)}
             className={`whitespace-nowrap rounded-t-lg px-3.5 py-2 text-sm font-medium transition ${
               tab === t.id
-                ? "border-b-2 border-brand-600 text-brand-700"
+                ? "border-b-2 border-brand-600 text-accent-strong"
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >

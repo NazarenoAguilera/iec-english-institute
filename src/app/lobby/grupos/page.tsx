@@ -112,13 +112,13 @@ export default async function GroupsPage({
         <div className="mb-6 inline-flex rounded-lg bg-slate-100 p-1 text-sm font-medium">
           <Link
             href="/lobby/grupos"
-            className={`rounded-md px-3 py-1.5 transition ${!onlyMine ? "bg-white text-brand-700 shadow-sm" : "text-slate-500"}`}
+            className={`rounded-md px-3 py-1.5 transition ${!onlyMine ? "bg-surface text-accent-strong shadow-sm" : "text-slate-500"}`}
           >
             Todos
           </Link>
           <Link
             href="/lobby/grupos?ver=mios"
-            className={`rounded-md px-3 py-1.5 transition ${onlyMine ? "bg-white text-brand-700 shadow-sm" : "text-slate-500"}`}
+            className={`rounded-md px-3 py-1.5 transition ${onlyMine ? "bg-surface text-accent-strong shadow-sm" : "text-slate-500"}`}
           >
             Solo los míos
           </Link>

@@ -57,7 +57,7 @@ export default async function ExportPage({ searchParams }: { searchParams: Promi
       </div>
 
       {groupCount === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-500">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-6 text-sm text-slate-500">
           No hay grupos en {year}, así que no hay nada para exportar.
         </p>
       ) : (

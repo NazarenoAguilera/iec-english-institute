@@ -21,7 +21,7 @@ export function CalendarGrid({
   const weeks = buildMonthGrid(year, month);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
       <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 text-center text-xs font-semibold uppercase tracking-wider text-slate-500">
         {HEADERS.map((header) => (
           <div key={header} className="py-2.5">
@@ -47,7 +47,7 @@ export function CalendarGrid({
               <div
                 key={dateKey(day)}
                 className={`min-h-16 border-r border-slate-100 p-1 last:border-r-0 sm:min-h-28 sm:p-1.5 ${
-                  closed ? "bg-slate-50" : "bg-white"
+                  closed ? "bg-slate-50" : "bg-surface"
                 }`}
               >
                 <span

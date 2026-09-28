@@ -33,9 +33,9 @@ function Hero({
 }) {
   return (
     <div className="mb-8 overflow-hidden rounded-3xl bg-brand-600 p-6 text-white shadow-sm sm:p-8">
-      {greeting && <p className="text-sm font-medium text-brand-100">{greeting}</p>}
+      {greeting && <p className="text-sm font-medium text-on-brand">{greeting}</p>}
       <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-2 max-w-xl text-sm text-brand-100">{description}</p>
+      <p className="mt-2 max-w-xl text-sm text-on-brand">{description}</p>
       {children}
     </div>
   );
@@ -116,13 +116,13 @@ async function StudentHome({ user }: { user: CurrentUser }) {
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-white transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-surface transition-all" style={{ width: `${pct}%` }} />
               </div>
             </div>
             {next ? (
               <Link
                 href={`/lobby/${next.course.levelId}/${next.courseId}/${next.id}`}
-                className="shrink-0 rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+                className="shrink-0 rounded-full bg-surface px-4 py-2 text-center text-sm font-semibold text-accent-strong transition hover:bg-brand-50"
               >
                 Continuar: {next.title} &rarr;
               </Link>
@@ -143,7 +143,7 @@ async function StudentHome({ user }: { user: CurrentUser }) {
       <section className="mb-10">
         <SectionTitle
           action={
-            <Link href="/lobby/grupos" className="text-sm font-medium text-brand-600 hover:underline">
+            <Link href="/lobby/grupos" className="text-sm font-medium text-accent hover:underline">
               Ver todos
             </Link>
           }
@@ -266,7 +266,7 @@ async function StaffHome({ user }: { user: CurrentUser }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/lobby/grupos/nuevo"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+            className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-accent-strong transition hover:bg-brand-50"
           >
             <Icon name="plus" className="h-4 w-4" />
             Crear grupo
@@ -333,7 +333,7 @@ async function StaffHome({ user }: { user: CurrentUser }) {
       <section>
         <SectionTitle
           action={
-            <Link href="/lobby/grupos" className="text-sm font-medium text-brand-600 hover:underline">
+            <Link href="/lobby/grupos" className="text-sm font-medium text-accent hover:underline">
               Ver todos
             </Link>
           }

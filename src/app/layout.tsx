@@ -30,6 +30,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
     >
+      <head>
+        {/*
+          Se aplica el tema guardado antes de pintar. Si esperáramos a que monte React, quien eligió
+          el modo oscuro vería un destello blanco en cada carga. Va en `head` y sin `defer` a
+          propósito: tiene que correr antes del primer pintado.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("iec-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );

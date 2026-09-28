@@ -45,7 +45,7 @@ export default async function Home() {
       </header>
 
       <section className="mx-auto max-w-4xl px-4 pb-16 pt-14 text-center sm:px-6 sm:pt-20">
-        <p className="mb-4 inline-flex rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700">
+        <p className="mb-4 inline-flex rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-strong">
           Plataforma del instituto
         </p>
         <h1 className="font-serif text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
@@ -67,8 +67,8 @@ export default async function Home() {
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-20 sm:grid-cols-3 sm:px-6">
         {FEATURES.map((feature) => (
-          <div key={feature.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          <div key={feature.title} className="rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-accent">
               <Icon name={feature.icon} className="h-5 w-5" />
             </span>
             <h2 className="mt-4 font-semibold text-slate-900">{feature.title}</h2>
@@ -77,7 +77,7 @@ export default async function Home() {
         ))}
       </section>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-200 bg-surface py-6 text-center text-xs text-slate-400">
         © {new Date().getFullYear()} IEC English Institute ·{" "}
         <Link href="/privacidad" className="hover:underline">
           Política de privacidad

@@ -11,9 +11,9 @@ const BUTTON_BASE =
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700",
-  secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+  secondary: "border border-slate-300 bg-surface text-slate-700 hover:bg-slate-50",
   danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
-  ghost: "text-brand-700 hover:bg-brand-50",
+  ghost: "text-accent-strong hover:bg-brand-50",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -26,7 +26,7 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50 disabled:text-slate-500";
+  "w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50 disabled:text-slate-500";
 
 export const labelClass = "flex flex-col gap-1.5 text-sm font-medium text-slate-700";
 
@@ -47,7 +47,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200 bg-white ${raised ? "shadow-sm" : ""} ${padded ? "p-5" : ""} ${className}`}
+      className={`rounded-2xl border border-slate-200 bg-surface ${raised ? "shadow-sm" : ""} ${padded ? "p-5" : ""} ${className}`}
     >
       {children}
     </div>
@@ -72,7 +72,7 @@ export function PageHeader({
       {back && (
         <Link
           href={back.href}
-          className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-brand-700"
+          className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-accent-strong"
         >
           <Icon name="chevronLeft" className="h-4 w-4" />
           {back.label}
@@ -81,7 +81,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-600">{eyebrow}</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent">{eyebrow}</p>
           )}
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{title}</h1>
           {description && <p className="mt-2 max-w-2xl text-sm text-slate-500">{description}</p>}
@@ -108,7 +108,7 @@ export function SectionTitle({
 }
 
 const BADGE_TONES = {
-  sky: "bg-brand-50 text-brand-700 ring-brand-200",
+  sky: "bg-brand-50 text-accent-strong ring-brand-200",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   amber: "bg-amber-50 text-amber-700 ring-amber-200",
   red: "bg-red-50 text-red-700 ring-red-200",
@@ -140,8 +140,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-surface/60 px-6 py-10 text-center">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-accent">
         <Icon name={icon} className="h-5 w-5" />
       </span>
       <p className="text-sm font-semibold text-slate-800">{title}</p>
@@ -152,7 +152,7 @@ export function EmptyState({
 }
 
 const STAT_TONES = {
-  sky: "bg-brand-50 text-brand-600",
+  sky: "bg-brand-50 text-accent",
   emerald: "bg-emerald-50 text-emerald-600",
   amber: "bg-amber-50 text-amber-600",
   indigo: "bg-indigo-50 text-indigo-600",

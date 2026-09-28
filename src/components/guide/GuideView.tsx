@@ -9,7 +9,7 @@ const CHIP_CLASS: Record<ChipTone, string> = {
   red: "bg-red-50 text-red-700 ring-red-200",
   amber: "bg-amber-50 text-amber-700 ring-amber-200",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  sky: "bg-brand-50 text-brand-700 ring-brand-200",
+  sky: "bg-brand-50 text-accent-strong ring-brand-200",
   slate: "bg-slate-100 text-slate-600 ring-slate-200",
   orange: "bg-orange-200 text-slate-900 ring-orange-300",
   indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
@@ -17,7 +17,7 @@ const CHIP_CLASS: Record<ChipTone, string> = {
 
 const CALLOUT_STYLE: Record<CalloutTone, { box: string; title: string; icon: "check" | "alert" | "help"; label: string }> = {
   tip: { box: "border-emerald-200 bg-emerald-50/70", title: "text-emerald-800", icon: "check", label: "Consejo" },
-  info: { box: "border-brand-200 bg-brand-50/70", title: "text-brand-800", icon: "help", label: "Importante" },
+  info: { box: "border-brand-200 bg-brand-50/70", title: "text-accent-strong", icon: "help", label: "Importante" },
   warning: { box: "border-amber-200 bg-amber-50/80", title: "text-amber-800", icon: "alert", label: "Atención" },
 };
 
@@ -50,7 +50,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
       );
 
     case "heading":
-      return <h3 className="mt-4 text-base font-semibold text-brand-800">{block.text}</h3>;
+      return <h3 className="mt-4 text-base font-semibold text-accent-strong">{block.text}</h3>;
 
     case "list":
       return (
@@ -111,7 +111,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
 
     case "table":
       return (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead>
               <tr className="bg-brand-700 text-white">
@@ -128,7 +128,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {block.rows.map((row, rowIndex) => (
-                <tr key={rowIndex} className="align-top odd:bg-white even:bg-slate-50/60">
+                <tr key={rowIndex} className="align-top odd:bg-surface even:bg-slate-50/60">
                   {row.map((cell, i) => (
                     <td key={i} className="px-4 py-3 leading-6 text-slate-600">
                       <Inline text={cell} />
@@ -145,7 +145,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
       return (
         <ul className="grid gap-3 sm:grid-cols-2">
           {block.items.map((item) => (
-            <li key={item.chip} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+            <li key={item.chip} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-surface px-3 py-2.5">
               <span
                 className={`inline-flex min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset ${CHIP_CLASS[item.tone]}`}
               >
@@ -161,7 +161,7 @@ function Block({ block, variant }: { block: GuideBlock; variant: Variant }) {
       return (
         <div className="flex flex-col gap-2.5">
           {block.items.map((item) => (
-            <details key={item.q} className="group rounded-2xl border border-slate-200 bg-white open:shadow-sm">
+            <details key={item.q} className="group rounded-2xl border border-slate-200 bg-surface open:shadow-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold text-slate-900 marker:hidden [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <Icon name="chevronDown" className="h-4 w-4 text-slate-400 transition group-open:rotate-180" />
@@ -182,11 +182,11 @@ function Section({ section, number, variant }: { section: GuideSection; number: 
   return (
     <section
       id={section.id}
-      className={`scroll-mt-24 rounded-3xl border border-slate-200 bg-white shadow-sm ${friendly ? "p-6 sm:p-8" : "p-6 sm:p-7"}`}
+      className={`scroll-mt-24 rounded-3xl border border-slate-200 bg-surface shadow-sm ${friendly ? "p-6 sm:p-8" : "p-6 sm:p-7"}`}
     >
       <header className="flex items-start gap-4">
         {friendly ? (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-accent">
             <Icon name={section.icon} className="h-6 w-6" />
           </span>
         ) : (
@@ -196,7 +196,7 @@ function Section({ section, number, variant }: { section: GuideSection; number: 
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {friendly && <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">Paso {number}</span>}
+            {friendly && <span className="text-xs font-semibold uppercase tracking-wider text-accent">Paso {number}</span>}
             {section.adminOnly && (
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800">
                 Solo administración
@@ -229,9 +229,9 @@ function TableOfContents({ guide, actions }: { guide: Guide; actions?: ReactNode
         <li key={section.id}>
           <a
             href={`#${section.id}`}
-            className="group flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-brand-50 hover:text-brand-800"
+            className="group flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-600 transition hover:bg-brand-50 hover:text-accent-strong"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold text-slate-500 transition group-hover:bg-brand-100 group-hover:text-brand-700">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold text-slate-500 transition group-hover:bg-brand-100 group-hover:text-accent-strong">
               {index + 1}
             </span>
             <span className="min-w-0 leading-snug">{section.title}</span>
@@ -243,7 +243,7 @@ function TableOfContents({ guide, actions }: { guide: Guide; actions?: ReactNode
 
   return (
     <>
-      <details className="mb-6 rounded-2xl border border-slate-200 bg-white lg:hidden">
+      <details className="mb-6 rounded-2xl border border-slate-200 bg-surface lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
           En esta guía
           <Icon name="chevronDown" className="h-4 w-4 text-slate-400" />
@@ -252,7 +252,7 @@ function TableOfContents({ guide, actions }: { guide: Guide; actions?: ReactNode
       </details>
 
       <aside className="hidden self-start lg:sticky lg:top-24 lg:block">
-        <nav aria-label="Índice de la guía" className="rounded-2xl border border-slate-200 bg-white p-3">
+        <nav aria-label="Índice de la guía" className="rounded-2xl border border-slate-200 bg-surface p-3">
           <p className="px-2.5 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">En esta guía</p>
           {links}
         </nav>

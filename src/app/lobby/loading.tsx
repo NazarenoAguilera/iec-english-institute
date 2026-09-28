@@ -8,12 +8,12 @@ export default function LobbyLoading() {
       </div>
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 rounded-2xl border border-slate-200 bg-white" />
+          <div key={i} className="h-24 rounded-2xl border border-slate-200 bg-surface" />
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-36 rounded-2xl border border-slate-200 bg-white" />
+          <div key={i} className="h-36 rounded-2xl border border-slate-200 bg-surface" />
         ))}
       </div>
     </div>

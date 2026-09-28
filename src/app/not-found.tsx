@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-brand-50 px-4 text-center">
       <Logo size={56} />
       <div>
-        <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">Error 404</p>
+        <p className="text-sm font-semibold uppercase tracking-wider text-accent">Error 404</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-900">Página no encontrada</h1>
         <p className="mt-2 text-slate-500">El contenido que buscás no existe o fue movido.</p>
       </div>

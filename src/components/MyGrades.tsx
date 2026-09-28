@@ -42,7 +42,7 @@ export async function MyGrades({ enrollmentId }: { enrollmentId: string }) {
       ) : (
         <div className="flex flex-col gap-4">
           {periods.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase tracking-wider text-slate-500">

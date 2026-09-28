@@ -36,12 +36,12 @@ export function ContentBlockRow({
 
   if (isEditing) {
     return (
-      <div className="rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-brand-200 bg-surface p-4 shadow-sm">
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={3}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+          className="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
         />
         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         <div className="mt-3 flex gap-2">
@@ -58,7 +58,7 @@ export function ContentBlockRow({
               setError(null);
               setIsEditing(false);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            className="rounded-lg border border-slate-300 bg-surface px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
           >
             Cancelar
           </button>
@@ -68,13 +68,13 @@ export function ContentBlockRow({
   }
 
   return (
-    <div className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex items-start justify-between rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{block.body}</p>
       {isTeacher && (
         <div className="ml-4 flex shrink-0 gap-3">
           <button
             onClick={() => setIsEditing(true)}
-            className="text-xs font-medium text-brand-600 hover:underline"
+            className="text-xs font-medium text-accent hover:underline"
           >
             Editar
           </button>

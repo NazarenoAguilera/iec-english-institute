@@ -8,7 +8,7 @@ export async function InstituteFooter() {
   const contact = await getContactInfo();
 
   return (
-    <footer className="mt-12 border-t border-slate-200 bg-white">
+    <footer className="mt-12 border-t border-slate-200 bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-10 gap-y-6 px-4 py-8 text-sm text-slate-500 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <Logo size={30} />

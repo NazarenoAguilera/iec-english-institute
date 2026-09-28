@@ -34,7 +34,7 @@ export default function ErrorPage({
         </button>
         <Link
           href="/lobby"
-          className="rounded-lg border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
+          className="rounded-lg border border-brand-200 bg-surface px-5 py-2.5 text-sm font-semibold text-accent-strong shadow-sm transition hover:bg-brand-50"
         >
           Volver al lobby
         </Link>

@@ -88,7 +88,7 @@ export default async function CalendarPage({
   });
 
   const navLink =
-    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50";
+    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-surface text-slate-600 transition hover:bg-slate-50";
 
   return (
     <>
@@ -107,7 +107,7 @@ export default async function CalendarPage({
               <Icon name="chevronRight" className="h-4 w-4" />
             </Link>
             {!isCurrentMonth && (
-              <Link href="/lobby/calendario" className="text-sm font-medium text-brand-600 hover:underline">
+              <Link href="/lobby/calendario" className="text-sm font-medium text-accent hover:underline">
                 Hoy
               </Link>
             )}

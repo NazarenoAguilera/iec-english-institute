@@ -43,7 +43,7 @@ export function EventItem({
 
   if (editing) {
     return (
-      <div className="rounded-2xl border border-brand-200 bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-brand-200 bg-surface p-5 shadow-sm">
         <EventForm
           scopes={scopes}
           canNonClass={canNonClass}
@@ -65,7 +65,7 @@ export function EventItem({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={EVENT_TYPE_TONE[event.type]}>{EVENT_TYPE_LABEL[event.type]}</Badge>
@@ -78,7 +78,7 @@ export function EventItem({
       </div>
       {canManage && (
         <div className="flex shrink-0 gap-3">
-          <button onClick={() => setEditing(true)} className="text-xs font-medium text-brand-600 hover:underline">
+          <button onClick={() => setEditing(true)} className="text-xs font-medium text-accent hover:underline">
             Editar
           </button>
           <DeleteButton

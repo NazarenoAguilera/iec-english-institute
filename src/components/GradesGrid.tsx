@@ -172,8 +172,8 @@ export function GradesGrid({
                 : retaken
                   ? "border-orange-300 bg-orange-200 font-semibold text-slate-900"
                   : failing
-                    ? "border-slate-200 bg-white font-semibold text-red-600"
-                    : "border-slate-200 bg-white text-slate-800"
+                    ? "border-slate-200 bg-surface font-semibold text-red-600"
+                    : "border-slate-200 bg-surface text-slate-800"
             }`}
           />
           {value !== "" && !row.dropped && (
@@ -198,7 +198,7 @@ export function GradesGrid({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
         <table className="border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-xs text-slate-600">
@@ -238,7 +238,7 @@ export function GradesGrid({
               <tr key={row.enrollmentId} className={row.dropped ? "bg-amber-50/70" : ""}>
                 <td
                   className={`sticky left-0 z-10 px-4 py-1.5 font-medium ${
-                    row.dropped ? "bg-amber-50 text-slate-500" : "bg-white text-slate-800"
+                    row.dropped ? "bg-amber-50 text-slate-500" : "bg-surface text-slate-800"
                   }`}
                 >
                   {row.name}
@@ -296,7 +296,7 @@ function PeriodHeaderCells({ columns }: { columns: Column[] }) {
           {column.short}
         </th>
       ))}
-      <th title="Inasistencias del mes" className="bg-brand-50 px-1 py-1.5 text-center font-semibold text-brand-700">
+      <th title="Inasistencias del mes" className="bg-brand-50 px-1 py-1.5 text-center font-semibold text-accent-strong">
         I
       </th>
     </>
@@ -317,7 +317,7 @@ function PeriodCells({
   return (
     <>
       {period.columns.map((column, index) => renderCell(row, column, index === 0))}
-      <td className="bg-brand-50/70 px-2 text-center text-sm font-semibold text-brand-700">{absences}</td>
+      <td className="bg-brand-50/70 px-2 text-center text-sm font-semibold text-accent-strong">{absences}</td>
     </>
   );
 }

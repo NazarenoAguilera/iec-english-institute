@@ -122,7 +122,7 @@ export default async function AttendancePage({
   const next = shiftMonth(year, month, 1);
   const base = `/lobby/grupos/${groupId}/asistencia`;
   const navLink =
-    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50";
+    "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-surface text-slate-600 transition hover:bg-slate-50";
 
   return (
     <>
@@ -180,7 +180,7 @@ export default async function AttendancePage({
           maxDate={dateKey(monthEnd) < todayKey ? dateKey(monthEnd) : todayKey}
         />
       ) : (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-500">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-6 text-sm text-slate-500">
           Este grupo todavía no tiene alumnos. Cargá la lista en la pestaña Alumnos.
         </p>
       )}

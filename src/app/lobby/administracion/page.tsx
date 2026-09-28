@@ -87,7 +87,7 @@ export default async function AdministrationPage() {
         {SECTIONS.map((section) => (
           <Link key={section.href} href={section.href} className="group">
             <Card className="flex h-full items-start gap-4 transition group-hover:-translate-y-0.5 group-hover:shadow-md">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-accent">
                 <Icon name={section.icon} className="h-5 w-5" />
               </span>
               <div>

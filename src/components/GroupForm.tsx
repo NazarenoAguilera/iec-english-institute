@@ -126,7 +126,7 @@ export function GroupForm({
                 className={`cursor-pointer select-none rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                   checked
                     ? "border-brand-600 bg-brand-600 text-white"
-                    : "border-slate-300 bg-white text-slate-600 hover:border-brand-300"
+                    : "border-slate-300 bg-surface text-slate-600 hover:border-brand-300"
                 }`}
               >
                 <input

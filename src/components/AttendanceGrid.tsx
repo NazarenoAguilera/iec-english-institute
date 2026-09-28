@@ -174,7 +174,7 @@ export function AttendanceGrid({
   if (allColumns.length === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6 text-sm text-slate-500">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-6 text-sm text-slate-500">
           No hay clases previstas este mes según los días del grupo y el calendario lectivo. Si hubo una clase
           extra, agregá la fecha.
         </p>
@@ -191,7 +191,7 @@ export function AttendanceGrid({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/80 text-xs text-slate-500">
@@ -217,7 +217,7 @@ export function AttendanceGrid({
                             setNotice(null);
                             setHeld((prev) => ({ ...prev, [column.date]: !e.target.checked }));
                           }}
-                          className="h-3 w-3 rounded border-slate-300 text-brand-600"
+                          className="h-3 w-3 rounded border-slate-300 text-accent"
                         />
                         Sin clase
                       </label>
@@ -227,7 +227,7 @@ export function AttendanceGrid({
                         Pendiente
                       </span>
                     )}
-                    {column.extra && <span className="mt-0.5 block text-[10px] text-brand-600">Extra</span>}
+                    {column.extra && <span className="mt-0.5 block text-[10px] text-accent">Extra</span>}
                   </th>
                 );
               })}
@@ -240,7 +240,7 @@ export function AttendanceGrid({
               <tr key={row.enrollmentId} className={row.dropped ? "bg-amber-50/70" : ""}>
                 <td
                   className={`sticky left-0 z-10 px-4 py-2 font-medium ${
-                    row.dropped ? "bg-amber-50 text-slate-500" : "bg-white text-slate-800"
+                    row.dropped ? "bg-amber-50 text-slate-500" : "bg-surface text-slate-800"
                   }`}
                 >
                   {row.name}

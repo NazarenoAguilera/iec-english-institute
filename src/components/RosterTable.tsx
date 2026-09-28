@@ -60,7 +60,7 @@ export function RosterTable({
           {error}
         </p>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-surface shadow-sm">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/70 text-xs uppercase tracking-wider text-slate-500">
@@ -98,7 +98,7 @@ export function RosterTable({
                   {canManage && (
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs font-medium">
-                        <button onClick={() => setEditing(row)} className="text-brand-600 hover:underline">
+                        <button onClick={() => setEditing(row)} className="text-accent hover:underline">
                           Editar nombre
                         </button>
                         {row.account ? (
@@ -110,7 +110,7 @@ export function RosterTable({
                             Desvincular cuenta
                           </button>
                         ) : (
-                          <button onClick={() => setLinking(row)} className="text-brand-600 hover:underline">
+                          <button onClick={() => setLinking(row)} className="text-accent hover:underline">
                             Vincular cuenta
                           </button>
                         )}
@@ -198,7 +198,7 @@ function Dialog({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-surface p-6 shadow-xl"
       >
         <h2 className="mb-4 text-base font-semibold text-slate-900">{title}</h2>
         {children}

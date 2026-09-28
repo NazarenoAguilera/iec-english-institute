@@ -24,7 +24,7 @@ export default async function PrivacyPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-50">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-slate-200 bg-surface">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
             <Logo size={32} />
@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-        <Link href="/register" className="text-sm font-medium text-brand-600 hover:underline">
+        <Link href="/register" className="text-sm font-medium text-accent hover:underline">
           &larr; Volver a registro
         </Link>
 

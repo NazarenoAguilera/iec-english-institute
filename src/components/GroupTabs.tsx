@@ -28,7 +28,7 @@ export function GroupTabs({
           aria-current={tab.id === active ? "page" : undefined}
           className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ${
             tab.id === active
-              ? "border-brand-600 text-brand-700"
+              ? "border-brand-600 text-accent-strong"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >

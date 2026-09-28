@@ -66,7 +66,7 @@ export function LevelCard({
 
   if (isEditing) {
     return (
-      <div className="col-span-full rounded-2xl border border-brand-200 bg-white p-5 shadow-sm sm:col-span-2">
+      <div className="col-span-full rounded-2xl border border-brand-200 bg-surface p-5 shadow-sm sm:col-span-2">
         <div className="flex flex-col gap-3">
           <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Nombre" className={inputClass} />
           <textarea
@@ -140,7 +140,7 @@ export function LevelCard({
           ) : progress && progress.total > 0 ? (
             <ProgressBar completed={progress.completed} total={progress.total} />
           ) : (
-            <p className="text-sm font-medium text-brand-600 transition group-hover:text-brand-700">
+            <p className="text-sm font-medium text-accent transition group-hover:text-accent-strong">
               Ver cursos &rarr;
             </p>
           )}
@@ -151,7 +151,7 @@ export function LevelCard({
 
   return (
     <div
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition ${
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm transition ${
         locked ? "opacity-70" : "hover:-translate-y-0.5 hover:shadow-md"
       }`}
     >
@@ -174,7 +174,7 @@ export function LevelCard({
               onClick={() => handleMove("up")}
               disabled={isPending || !canMoveUp}
               aria-label="Subir nivel"
-              className="rounded-md p-1 text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30"
+              className="rounded-md p-1 text-slate-400 transition hover:bg-surface hover:text-slate-700 disabled:opacity-30"
             >
               <Icon name="chevronUp" className="h-4 w-4" />
             </button>
@@ -182,7 +182,7 @@ export function LevelCard({
               onClick={() => handleMove("down")}
               disabled={isPending || !canMoveDown}
               aria-label="Bajar nivel"
-              className="rounded-md p-1 text-slate-400 transition hover:bg-white hover:text-slate-700 disabled:opacity-30"
+              className="rounded-md p-1 text-slate-400 transition hover:bg-surface hover:text-slate-700 disabled:opacity-30"
             >
               <Icon name="chevronDown" className="h-4 w-4" />
             </button>
@@ -190,7 +190,7 @@ export function LevelCard({
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsEditing(true)}
-              className="text-xs font-medium text-brand-600 hover:underline"
+              className="text-xs font-medium text-accent hover:underline"
             >
               Editar
             </button>

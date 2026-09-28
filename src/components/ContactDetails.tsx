@@ -1,6 +1,6 @@
 import { phoneHref, type ContactInfo } from "@/lib/contact";
 
-const linkClass = "hover:text-brand-700 hover:underline";
+const linkClass = "hover:text-accent-strong hover:underline";
 
 /** Los datos de contacto que la administración cargó; los campos vacíos no se muestran. */
 export function ContactDetails({ info }: { info: ContactInfo }) {

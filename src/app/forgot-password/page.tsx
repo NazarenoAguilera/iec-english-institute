@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
       title="Recuperar contraseña"
       subtitle={sent ? undefined : "Ingresá el email de tu cuenta y te enviaremos un link para elegir una contraseña nueva."}
       footer={
-        <Link href="/login" className="font-semibold text-brand-600 hover:underline">
+        <Link href="/login" className="font-semibold text-accent hover:underline">
           &larr; Volver a iniciar sesión
         </Link>
       }

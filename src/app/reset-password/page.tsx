@@ -31,7 +31,7 @@ function ResetPasswordForm() {
     return (
       <p className="text-sm text-red-600" role="alert">
         Este link de recuperación no es válido. Pedí uno nuevo desde{" "}
-        <Link href="/forgot-password" className="font-medium text-brand-600 hover:underline">
+        <Link href="/forgot-password" className="font-medium text-accent hover:underline">
           recuperar contraseña
         </Link>
         .

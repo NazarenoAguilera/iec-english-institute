@@ -34,7 +34,7 @@ const HEALTH: Record<JobHealth, { tone: BadgeTone; label: string; box: string; t
   never: {
     tone: "slate",
     label: "Sin datos todavía",
-    box: "border-slate-200 bg-white",
+    box: "border-slate-200 bg-surface",
     text: () => "Todavía no hay ninguna corrida registrada. La primera aparece después de la próxima ejecución diaria.",
   },
 };
@@ -77,7 +77,7 @@ export default async function JobsPage() {
       {lastResults && (
         <section className="mb-10">
           <SectionTitle>Última corrida</SectionTitle>
-          <div className="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
             <ul className="divide-y divide-slate-100">
               {lastResults.jobs.map((job) => (
                 <li key={job.key} className="flex items-start gap-3 px-4 py-3">
@@ -104,7 +104,7 @@ export default async function JobsPage() {
       {runs.length > 0 && (
         <section>
           <SectionTitle>Últimas corridas</SectionTitle>
-          <div className="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm">
             <ul className="divide-y divide-slate-100">
               {runs.map((run) => {
                 const failedJobs = (parseRunResults(run.results)?.jobs ?? []).filter((job) => !job.ok);

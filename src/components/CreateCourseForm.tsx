@@ -28,7 +28,7 @@ export function CreateCourseForm({ levelId }: { levelId: string }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Nombre del curso"
-          className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+          className="flex-1 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
         />
         <button
           type="submit"

@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
 import { Avatar } from "@/components/ui";
 import { NotificationBell } from "@/components/NotificationBell";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { logout } from "@/lib/actions/session";
 import type { NavSection } from "@/lib/nav";
 
@@ -63,7 +64,7 @@ function SidebarContent({
                       aria-current={active ? "page" : undefined}
                       className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
                         active
-                          ? "bg-brand-50 text-brand-700"
+                          ? "bg-brand-50 text-accent-strong"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                       }`}
                     >
@@ -140,12 +141,12 @@ export function AppShell({
     <div className="min-h-screen bg-slate-50/60">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-strong focus:shadow-lg"
       >
         Saltar al contenido
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-surface lg:block">
         <SidebarContent sections={sections} user={user} pathname={pathname} />
       </aside>
 
@@ -158,7 +159,7 @@ export function AppShell({
       )}
       <aside
         aria-label="Menú"
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transform bg-white shadow-xl transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transform bg-surface shadow-xl transition-transform duration-200 lg:hidden ${
           drawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         inert={!drawerOpen}
@@ -172,7 +173,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-slate-200 bg-surface/85 backdrop-blur">
           <div className="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <button
               type="button"
@@ -193,11 +194,12 @@ export function AppShell({
                 type="search"
                 placeholder="Buscar clases o contenido…"
                 aria-label="Buscar"
-                className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-400/20"
+                className="w-full rounded-full border border-slate-200 bg-slate-50 py-2 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-surface focus:ring-2 focus:ring-brand-400/20"
               />
             </form>
 
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <NotificationBell notifications={notifications} unreadCount={unreadCount} />
             </div>
           </div>

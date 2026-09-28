@@ -1,18 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f2f5fb;
-  --foreground: #0f172a;
-  color-scheme: light;
-}
-
 /*
- * Azul del instituto. El 600 es el del logo (#1E3F8F); el resto de la escala se deriva de ahí.
- * Es el único acento de la interfaz: se usa para acciones, links y estado activo, nada más.
- * Los verdes, ámbar y rojos quedan reservados para estado (aprobado, aviso, falta, error) y no
- * se usan para decorar, para que un color siempre signifique lo mismo.
+ * Un solo juego de tokens para los dos modos.
+ *
+ * En lugar de agregar una variante `dark:` en los 627 lugares donde hay un color, la paleta entera
+ * vive en variables y en modo oscuro se redefinen. Los componentes no cambian: `bg-surface` sigue
+ * siendo la superficie de una tarjeta y `text-slate-900` sigue siendo el texto principal; lo que
+ * cambia es a qué color apunta cada uno.
+ *
+ * Los neutros se invierten enteros, porque la escala se usa por significado: los números bajos son
+ * fondos y los altos, texto. En las escalas de color los tonos suaves (50-200) pasan a ser tintes
+ * oscuros y los fuertes (600-900) se aclaran, así el "hover más oscuro" del modo claro se vuelve
+ * "hover más claro" en el oscuro, que es lo que corresponde sobre fondo negro.
+ *
+ * `text-white` y las veladuras `bg-white/10` no se tocan: van sobre el azul del hero, que sigue
+ * siendo azul en los dos modos.
+ *
+ * Tres estados, no dos: sin elegir nada manda el sistema operativo, y `data-theme` gana siempre.
  */
 @theme {
+  --color-surface: #ffffff;
+  --color-background: #f2f5fb;
+  --color-foreground: #0f172a;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
   --color-brand-50: #eff3fb;
   --color-brand-100: #dde5f6;
   --color-brand-200: #bfceec;
@@ -23,17 +42,207 @@
   --color-brand-700: #1a3578;
   --color-brand-800: #172c62;
   --color-brand-900: #142550;
+  --color-accent: #1e3f8f;
+  --color-accent-strong: #172c62;
+  --color-on-brand: #dde5f6;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-orange-200: #fed7aa;
+  --color-orange-300: #fdba74;
+  --color-orange-400: #fb923c;
+  --color-orange-500: #f97316;
+  --color-indigo-50: #eef2ff;
+  --color-indigo-200: #c7d2fe;
+  --color-indigo-500: #6366f1;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-teal-500: #14b8a6;
+  --color-violet-500: #8b5cf6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface: #121b26;
+    --color-background: #0a1119;
+    --color-foreground: #f2f6fa;
+    --color-slate-50: #18222e;
+    --color-slate-100: #1d2836;
+    --color-slate-200: #2a3644;
+    --color-slate-300: #3a4859;
+    --color-slate-400: #7f8d9e;
+    --color-slate-500: #9dabbb;
+    --color-slate-600: #b6c3d1;
+    --color-slate-700: #ccd6e1;
+    --color-slate-800: #e0e7ef;
+    --color-slate-900: #f2f6fa;
+    --color-brand-50: #16223a;
+    --color-brand-100: #1c2c4a;
+    --color-brand-200: #26385c;
+    --color-brand-300: #2b3d68;
+    --color-brand-400: #354d85;
+    --color-brand-500: #3a5aa8;
+    --color-brand-600: #3f66c9;
+    --color-brand-700: #5c83dd;
+    --color-brand-800: #7ba0ea;
+    --color-brand-900: #9dbaf3;
+    --color-accent: #8fb0f0;
+    --color-accent-strong: #b3caf7;
+    --color-on-brand: #eef3fd;
+    --color-red-50: #2a1517;
+    --color-red-100: #351a1d;
+    --color-red-200: #4a2226;
+    --color-red-300: #6b2f34;
+    --color-red-400: #e0626c;
+    --color-red-500: #e2525e;
+    --color-red-600: #d94452;
+    --color-red-700: #f08a92;
+    --color-red-800: #f6b3b8;
+    --color-red-900: #fbd5d8;
+    --color-emerald-50: #0f2620;
+    --color-emerald-100: #143329;
+    --color-emerald-200: #1b4636;
+    --color-emerald-300: #256b4f;
+    --color-emerald-400: #34b17e;
+    --color-emerald-500: #2fb083;
+    --color-emerald-600: #2aa87c;
+    --color-emerald-700: #5fd3a6;
+    --color-emerald-800: #93e3c4;
+    --color-emerald-900: #c2f0dd;
+    --color-amber-50: #2a2110;
+    --color-amber-100: #352a14;
+    --color-amber-200: #4a3a1b;
+    --color-amber-300: #6b542a;
+    --color-amber-400: #c79a3c;
+    --color-amber-500: #d9a63f;
+    --color-amber-600: #cf9c38;
+    --color-amber-700: #f0c86e;
+    --color-amber-800: #f6dca0;
+    --color-amber-900: #fbedcd;
+    --color-orange-200: #5a3a1a;
+    --color-orange-300: #7a4f22;
+    --color-orange-400: #d0812f;
+    --color-orange-500: #e08a3c;
+    --color-indigo-50: #1a1f3d;
+    --color-indigo-200: #343a66;
+    --color-indigo-500: #7b7fe8;
+    --color-indigo-600: #7f83ea;
+    --color-indigo-700: #a5b4fc;
+    --color-teal-500: #2cc4b2;
+    --color-violet-500: #9d74f8;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-surface: #121b26;
+  --color-background: #0a1119;
+  --color-foreground: #f2f6fa;
+  --color-slate-50: #18222e;
+  --color-slate-100: #1d2836;
+  --color-slate-200: #2a3644;
+  --color-slate-300: #3a4859;
+  --color-slate-400: #7f8d9e;
+  --color-slate-500: #9dabbb;
+  --color-slate-600: #b6c3d1;
+  --color-slate-700: #ccd6e1;
+  --color-slate-800: #e0e7ef;
+  --color-slate-900: #f2f6fa;
+  --color-brand-50: #16223a;
+  --color-brand-100: #1c2c4a;
+  --color-brand-200: #26385c;
+  --color-brand-300: #2b3d68;
+  --color-brand-400: #354d85;
+  --color-brand-500: #3a5aa8;
+  --color-brand-600: #3f66c9;
+  --color-brand-700: #5c83dd;
+  --color-brand-800: #7ba0ea;
+  --color-brand-900: #9dbaf3;
+  --color-accent: #8fb0f0;
+  --color-accent-strong: #b3caf7;
+  --color-on-brand: #eef3fd;
+  --color-red-50: #2a1517;
+  --color-red-100: #351a1d;
+  --color-red-200: #4a2226;
+  --color-red-300: #6b2f34;
+  --color-red-400: #e0626c;
+  --color-red-500: #e2525e;
+  --color-red-600: #d94452;
+  --color-red-700: #f08a92;
+  --color-red-800: #f6b3b8;
+  --color-red-900: #fbd5d8;
+  --color-emerald-50: #0f2620;
+  --color-emerald-100: #143329;
+  --color-emerald-200: #1b4636;
+  --color-emerald-300: #256b4f;
+  --color-emerald-400: #34b17e;
+  --color-emerald-500: #2fb083;
+  --color-emerald-600: #2aa87c;
+  --color-emerald-700: #5fd3a6;
+  --color-emerald-800: #93e3c4;
+  --color-emerald-900: #c2f0dd;
+  --color-amber-50: #2a2110;
+  --color-amber-100: #352a14;
+  --color-amber-200: #4a3a1b;
+  --color-amber-300: #6b542a;
+  --color-amber-400: #c79a3c;
+  --color-amber-500: #d9a63f;
+  --color-amber-600: #cf9c38;
+  --color-amber-700: #f0c86e;
+  --color-amber-800: #f6dca0;
+  --color-amber-900: #fbedcd;
+  --color-orange-200: #5a3a1a;
+  --color-orange-300: #7a4f22;
+  --color-orange-400: #d0812f;
+  --color-orange-500: #e08a3c;
+  --color-indigo-50: #1a1f3d;
+  --color-indigo-200: #343a66;
+  --color-indigo-500: #7b7fe8;
+  --color-indigo-600: #7f83ea;
+  --color-indigo-700: #a5b4fc;
+  --color-teal-500: #2cc4b2;
+  --color-violet-500: #9d74f8;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-source-serif);
 }
 
+:root {
+  color-scheme: light;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
 }

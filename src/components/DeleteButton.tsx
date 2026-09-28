@@ -47,7 +47,7 @@ export function DeleteButton({
             role="alertdialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl"
+            className="w-full max-w-sm rounded-xl bg-surface p-5 shadow-xl"
           >
             <p className="text-sm text-slate-700">{confirmMessage}</p>
             <div className="mt-5 flex justify-end gap-2">

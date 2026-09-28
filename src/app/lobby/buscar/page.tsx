@@ -30,7 +30,7 @@ function ResultLink({
   return (
     <Link href={href} className="group block">
       <Card className="!p-4 transition group-hover:shadow-md">
-        <p className="font-medium text-slate-800 group-hover:text-brand-700">{title}</p>
+        <p className="font-medium text-slate-800 group-hover:text-accent-strong">{title}</p>
         <p className="text-xs text-slate-400">{meta}</p>
         {children}
       </Card>

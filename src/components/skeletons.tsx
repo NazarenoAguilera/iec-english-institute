@@ -45,7 +45,7 @@ export function SkeletonCards({
   return (
     <div className={`grid grid-cols-1 gap-4 ${columns}`}>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={`${height} rounded-2xl border border-slate-200 bg-white`} />
+        <div key={i} className={`${height} rounded-2xl border border-slate-200 bg-surface`} />
       ))}
     </div>
   );
@@ -54,7 +54,7 @@ export function SkeletonCards({
 /** Tabla ancha: la asistencia, las notas y la lista de alumnos. */
 export function SkeletonTable({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-surface">
       <div className="border-b border-slate-200 bg-slate-50/80 px-4 py-3">
         <div className={`h-4 w-40 ${BLOCK}`} />
       </div>
@@ -93,7 +93,7 @@ export function SkeletonList({ rows = 5 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4">
+        <div key={i} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-surface px-4 py-4">
           <div className={`h-9 w-9 shrink-0 rounded-xl bg-slate-200`} />
           <div className="flex-1 space-y-2">
             <div className={`h-4 w-56 max-w-full ${BLOCK}`} />

@@ -28,9 +28,9 @@ export function CommentRow({
   };
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-surface p-3 shadow-sm">
       <div className="flex gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-accent-strong">
           {initials(comment.author.name)}
         </span>
         <div>
